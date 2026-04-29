@@ -1,0 +1,1210 @@
+
+
+
+
+INSTITUTO FEDERAL GOIANO – Campus Urutaí
+SISTEMAS DE INFORMAÇÃO
+
+
+
+
+
+
+
+
+
+Modernização da Gestão Institucional: Da Documentação Física à Solução Digital Projeto de Software
+Para (SAGER)
+Versão <2.0>
+Histórico da Revisão
+Data
+Versão
+Descrição
+Autor
+<04/04/2025>
+<1.0>
+<Elaboração Inicial da SRS>
+<Guilherme Pereira>
+<11/05/2025>
+<1.1>
+<Diagramas Inseridos>
+<Guilherme Pereira>
+<07/06/25>
+<1.2>
+<Diagramas Inseridos e Correções>
+<Guilherme Pereira>
+<30/06/25>
+<2.0>
+<Projeto de Software Finalizado>
+<Guilherme Pereira>
+
+Tabela de Conteúdo
+1. Introdução4
+1.1 Finalidade4
+1.2 Escopo4
+1.3 Definições, Acrônimos, e Abreviações4
+1.4 Referências5
+1.5 Visão Geral do documento5
+2. Descrição Geral5
+3. Requisitos Específicos6
+3.1 Requisitos Funcionais6
+3.2 Atores7
+3.3 Casos de Uso8
+3.4 Diagrama de Classe de Domínio24
+3.5 Diagrama de Objetos25
+3.6 Diagrama de Pacote26
+3.7 Diagramas de Sequência27
+3.8 Diagrama de Máquina de Estado40
+3.9 Diagrama de Atividade46
+3.10 Diagrama de Comunicação48
+3.11 Diagrama de Visão Geral50
+3.12 Diagrama de Visão Geral51
+3.13 Diagrama de  Componente51
+3.14 Diagrama de Entidade e relacionamento52
+3.15 Projeto de Interface53
+3.16 Requisitos de Performance60
+3.17 Atributos do Sistema de Software60
+3.18 Outros Requisitos61
+
+Especificação de Requisitos de Software
+Introdução
+A modernização dos processos de gestão é um passo essencial para aumentar a eficiência e a transparência nas instituições educacionais. Neste contexto, o Instituto Federal Goiano - Campus Urutaí busca substituir métodos manuais baseados em papel por soluções digitais que atendam às necessidades da Assistência Estudantil (AE). Este documento apresenta a Especificação de Requisitos de Software (SRS) do Sistema de Apoio à Gestão de Residentes (SAGER), uma plataforma web desenvolvida para otimizar a administração dos processos residenciais, garantindo controle, segurança e conformidade com normas legais, como a Lei Geral de Proteção de Dados (LGPD). A seguir, são detalhados os objetivos, o escopo e os requisitos que orientarão o desenvolvimento e a validação deste sistema.
+Finalidade
+
+Este documento define os requisitos do Sistema de Apoio à Gestão de Residentes (SAGER), projetado para o Instituto Federal Goiano - Campus Urutaí. A SRS detalha o comportamento externo do sistema, abrangendo funcionalidades como gestão de residentes, controle de presença noturna, autorizações de saída e fiscalização de limpeza, além de requisitos não funcionais e restrições que orientarão o desenvolvimento e a validação do software.
+
+
+Escopo
+
+O sistema inclui um único módulo, o Módulo de Assistência Estudantil, com as seguintes funcionalidades:
+Gestão de Residentes;
+Controle de Presença Noturna;
+Gestão de Autorizações de Saída;
+Fiscalização de Limpeza;
+Visualização de Ranking de Organização;
+Painel de Notificações/Advertências.
+Definições, Acrônimos, e Abreviações
+
+IF Goiano: Instituto Federal de Educação, Ciência e Tecnologia Goiano;
+AE: Assistência Estudantil;
+
+Residente: Estudante residente nas instalações do campus;
+Supervisor: Membro da Assistência Estudantil responsável pela gestão dos residentes;
+Autorização de Saída: Permissão formal para saída de menores de idade;
+Chamada Noturna: Verificação de presença às 22h30 para menores de idade;
+Ranking de Organização: Classificação dos residentes com base em critérios de organização e limpeza;
+SAGER: Sistema de Apoio à Gestão de Residentes
+
+Referências
+
+LGPD: Lei Geral de Proteção de Dados Pessoais (Lei nº 13.709/2018), Brasil, 2018.
+
+Visão Geral do documento
+
+Este documento é estruturado em três seções principais: Introdução (contexto e objetivos), Descrição Geral (fatores gerais do produto) e Requisitos Específicos (detalhamento técnico). Ele serve como base para o design, desenvolvimento e teste do SAGER, alinhando-se aos objetivos de eficiência e sustentabilidade do IF Goiano.
+
+
+Descrição Geral
+
+O SAGER é uma plataforma web que automatiza processos residenciais no IF Goiano - Campus Urutaí, substituindo métodos manuais por uma solução digital eficiente. Ele visa atender às demandas da AE, oferecendo controle preciso e relatórios detalhados.
+
+Perspectiva do Produto: Sistema web acessível a supervisores, residentes e gestores, focado em automação e transparência.
+Funções do Produto: Gerenciamento de residentes, controle de presença, autorizações de saída e fiscalização de limpeza e Racing de organização.
+Características do Usuário: Supervisores (operações diárias como cadastro e avaliação), residentes (solicitações de saída e visualização de ranking de organização), equipe de TI (suporte) e gestores (análise de dados e relatórios).
+Restrições: Plataforma exclusivamente web, sem aplicativo móvel; acesso via autenticação institucional; limitado a residentes matriculados.
+Suposições e Dependências: Infraestrutura de TI existente suporta o sistema; aceitação dos usuários após treinamento inicial.
+Subconjuntos de Requisitos: Módulo único de Assistência Estudantil.
+Requisitos EspecíficosRequisitos Funcionais
+
+Código
+Identificação
+Classificação
+Ator
+Objetivo
+[RF001]
+Efetuar Login
+Importante
+Usuário
+Este caso de uso serve para que o usuário possa conectar-se ao sistema.
+[RF002]
+Gerenciar Residentes
+Essencial
+Gestor
+Este caso de uso serve para que o supervisor possa cadastrar e editar dados pessoais,
+ocorrências, informações médicas e histórico de presença de um residente.
+[RF003]
+Gerenciar Quartos
+Essencial
+Gestor
+Permite que o gestor cadastre e edite informações sobre os quartos.
+[RF004]
+Gerar Notificação Automática
+Essencial
+Sistema
+O sistema analisa as entradas rotineiras (ausência não justificada na chamada noturna ou nota baixa na limpeza) e gera automaticamente uma notificação de ocorrência para o aluno.
+[RF005]
+Visualizar Notificações
+Essencial
+Supervisor
+Este caso de uso serve para que o supervisor acesse o painel e tome ciência das notificações geradas automaticamente pelo sistema em seu nome.
+[RF006]
+Registrar Chamada Noturna
+Essencial
+Supervisor
+Este caso de uso serve para que o supervisor possa registrar a presença de residentes menores
+de idade na chamada noturna às 22h30.
+[RF007]
+Solicitar Autorização de Saída
+Essencial
+Residente
+Este caso de uso serve para que o residente menor de idade possa solicitar permissão para
+sair do campus, seja curta ou longa.
+[RF008]
+Aprovar Saída
+Essencial
+Supervisor
+Este caso de uso serve para que o supervisor possa analisar, aprovar ou rejeitar uma solicitação de saída feita por um residente.
+[RF009]
+Visualizar Avisos e Advertências
+Essencial
+Residente
+Este caso de uso serve para que o residente possa visualizar avisos e advertências recebidas.
+[RF010]
+Avaliar Limpeza de Quartos
+Essencial
+Supervisor
+Este caso de uso serve para que o supervisor possa registrar a avaliação de limpeza dos
+dormitórios.
+[RF011]
+Gerar Relatórios
+Essencial
+Supervisor/Gestor
+Este caso de uso serve para que o supervisor ou gestor possa gerar relatórios sobre presença,
+limpeza, ocorrências e advertências.
+[RF012]
+Ver Ranking de Organização
+Essencial
+Residente
+Este caso de uso serve para que o residente possa visualizar o ranking de organização.
+[RF013]
+Gerenciar Supervisor
+Essencial
+Gestor
+Permite que o gestor cadastre e edite dados de supervisores.
+
+
+
+Atores
+
+Os seguintes atores interagem com o sistema SAGER:
+
+Supervisor
+Membro da equipe de Assistência Estudantil. É responsável pelas operações diárias, como registrar chamadas noturnas, avaliar a limpeza dos quartos, registrar advertências, aprovar solicitações de saída e gerenciar os dados operacionais dos residentes.
+
+Residente
+Estudante que mora nas instalações do campus. É responsável por solicitar autorizações de saída (se menor de idade), visualizar seus avisos, advertências e sua posição no ranking de organização.
+
+Gestor
+Usuário com perfil administrativo, geralmente o coordenador da Assistência Estudantil. É responsável por gerenciar as contas de supervisores, gerenciar os dados de residentes e quartos, além de gerar relatórios estratégicos.
+
+Casos de Uso
+Figura 1 - Diagrama de Caso de Uso
+
+
+Nome do Caso de Uso
+UC01 – Efetuar Login
+Caso de Uso Geral Ator Principal Atores Secundários
+
+Resumo
+Pré-Condições Pós-Condições
+
+Usuário
+
+
+Este caso de uso descreve as etapas necessárias para que o usuário (supervisor e residente) possa se conectar ao sistema.
+
+1. O usuário deve possuir credenciais válidas no sistema.
+1. O usuário estará autenticado e com acesso às
+funcionalidades conforme seu perfil.
+
+Cenário Principal
+Ações do Ator
+Ações do Sistemas
+1. O usuário acessa a página de login do sistema.
+
+
+
+3. O usuário insere suas credenciais usuário e senha.
+
+
+5. O usuário confirma o login.
+
+
+2. Exibe a tela de login.
+
+
+4. Valida as credenciais informadas.
+
+
+6. Autentica o usuário.
+
+7. Direciona o usuário para a página inicial conforme seu perfil de acesso.
+
+
+Restrições/Validações
+
+As credenciais devem estar cadastradas no sistema.
+O sistema deve verificar o tipo de usuário
+supervisor e residente.
+Cenário Alternativo – Credenciais Inválidas
+Ações do Ator
+Ações do Sistema
+O usuário insere credenciais inválidas.
+
+3. O usuário tenta novamente.
+2. Informa que as credenciais são inválidas.
+
+4. Exibe novamente a tela de login.
+Cenário de Exceção – Sistema Indisponível
+Ações do Ator
+Ações do Sistema
+1. O usuário tenta acessar o sistema.
+2. Exibe mensagem de indisponibilidade.
+
+
+
+
+Nome do Caso de Uso
+UC03 - Registrar Advertências
+Caso de Uso Geral Ator Principal Atores Secundários
+
+Resumo
+Pré-Condições Pós-Condições
+
+Supervisor
+
+Este caso de uso permite que o supervisor registre advertências de um residente.
+
+O supervisor deve estar autenticado no sistema.
+O residente deve estar cadastrado no sistema.
+A advertência estará registrada no sistema.
+
+Cenário Principal
+Ações do Ator
+Ações do Sistemas
+O supervisor acessa a função de registro de advertências.
+
+
+
+3. O supervisor seleciona o residente específico.
+
+
+5. O supervisor preenche o formulário de advertência com descrição, data e gravidade.
+
+
+7. O supervisor confirma o registro da advertência.
+
+
+2. O sistema exibe a lista de residentes.
+
+
+4. O sistema exibe o histórico de advertências do residente e opção para nova advertência.
+
+
+6. O sistema valida os dados inseridos.
+
+8. O sistema registra a advertência no banco de dados.
+9. O sistema exibe mensagem de confirmação.
+
+
+Restrições/Validações
+Todos os campos obrigatórios devem ser preenchidos.
+A data da advertência não pode ser futura.
+A gravidade da advertência deve seguir os níveis preestabelecidos.
+Cenário Alternativo – Edição de Advertência
+Ações do Ator
+Ações do Sistema
+O supervisor seleciona uma advertência existente.
+3. O supervisor edita as informações necessárias.
+5. O supervisor confirma as alterações.
+2. Exibe os detalhes da advertência.
+4. Valida os dados alterados.
+6. Atualiza a advertência no banco de dados.
+7. Exibe mensagem de sucesso.
+Cenário de Exceção – Dados Incompletos
+Ações do Ator
+Ações do Sistema
+1. O supervisor tenta registrar uma advertência sem preencher
+todos os campos obrigatórios.
+Identifica os campos não preenchidos.
+Notifica o supervisor sobre os campos necessários.
+4. O supervisor completa os campos faltantes.
+
+
+
+Nome do Caso de Uso
+UC04 - Notificar Residente
+Caso de Uso Geral Ator Principal Atores Secundários
+
+Resumo
+
+
+Pré-Condições Pós-Condições
+
+Supervisor Residente
+Este caso de uso permite que o supervisor registre advertências de um residente e envie notificação ao mesmo.
+
+O supervisor deve estar autenticado no sistema.
+O residente deve estar cadastrado no sistema.
+A advertência estará registrada no sistema.
+O residente receberá notificação sobre a advertência.
+
+Cenário Principal
+Ações do Ator
+Ações do Sistemas
+O supervisor registra uma advertência para o residente.
+
+
+O sistema registra a advertência no banco de dados.
+
+O sistema gera uma notificação para o residente.
+
+O sistema envia a notificação ao residente.
+
+O sistema confirma o envio da notificação.
+
+
+Restrições/Validações
+A advertência deve estar devidamente registrada antes do envio da notificação.
+O residente deve ter um meio de contato
+cadastrado e-mail.
+Cenário Alternativo – Notificação Manual
+Ações do Ator
+Ações do Sistema
+O supervisor acessa o histórico de advertências do residente.
+3. O supervisor seleciona a opção "Notificar Residente".
+2. Exibe as advertências registradas.
+
+4. Envia a notificação ao residente.
+5. Confirma o envio da notificação.
+Cenário de Exceção – Cliente menor de idade
+Ações do Ator
+Ações do Sistema
+
+
+
+
+Nome do Caso de Uso
+UC05 - Registrar Chamada Noturna
+Caso de Uso Geral Ator Principal Atores Secundários
+
+Resumo
+
+Pré-Condições Pós-Condições
+
+Supervisor
+
+Este caso de uso permite que o supervisor registre a presença de residentes menores de idade na chamada noturna às 22h30.
+
+O supervisor deve estar autenticado no sistema.
+Deve ser o horário programado para a chamada noturna.
+O registro de presença noturna dos residentes estará
+atualizado no sistema.
+
+Cenário Principal
+Ações do Ator
+Ações do Sistemas
+O supervisor acessa a funcionalidade de chamada noturna.
+
+
+
+3. O supervisor marca a presença ou ausência de cada residente.
+
+
+
+5. O supervisor confirma o registro da chamada.
+
+
+2. Exibe a lista de residentes menores de idade.
+
+
+4.Valida os dados inseridos.
+
+
+6. Registra a chamada noturna no banco de dados.
+
+7. Exibe mensagem de confirmação.
+
+
+Restrições/Validações
+A chamada noturna deve ser registrada somente para residentes menores de idade.
+A chamada deve ser realizada às 22h30.
+Todas as presenças/ausências devem ser marcadas.
+Cenário Alternativo – Registro Posterior
+Ações do Ator
+Ações do Sistema
+O supervisor acessa a funcionalidade de chamada noturna fora do horário padrão.
+3. O supervisor confirma a necessidade de registro tardio.
+5. O supervisor completa o registro da chamada.
+2. Exibe alerta sobre registro fora do horário padrão.
+
+4. Permite o registro com marcação de registro tardio.
+6. Salva o registro com indicação de horário diferente do padrão.
+Cenário de Exceção – Residente com Autorização de Saída
+Ações do Ator
+Ações do Sistema
+O supervisor verifica que um residente está ausente.
+O supervisor consulta se há autorização de saída válida.
+4. O supervisor marca ausência justificada se houver autorização.
+
+3. O sistema verifica e informa se existe autorização.
+
+5. Registra ausência justificada.
+
+
+Nome do Caso de Uso
+UC06 - Solicitar Autorização de Saída
+Caso de Uso Geral Ator Principal Atores Secundários
+
+Resumo
+Pré-Condições Pós-Condições
+
+Residente
+
+
+Este caso de uso permite que o residente menor de idade solicite permissão para sair do campus.
+
+O residente deve estar autenticado no sistema.
+O residente deve ser menor de idade.
+
+A solicitação de autorização de saída estará registrada e aguardando aprovação.
+
+Cenário Principal
+Ações do Ator
+Ações do Sistemas
+O residente acessa a funcionalidade de solicitação de saída.
+
+
+3. O residente preenche o formulário com data/hora de saída, data/hora de retorno previsto e motivo.
+
+
+
+5. O residente confirma a solicitação.
+
+
+Exibe o formulário de solicitação.
+
+
+O sistema gera uma notificação para o residente.
+
+Valida os dados inseridos.
+
+Registra a solicitação de saída no banco de dados.
+Notifica os supervisores sobre a nova solicitação.
+Exibe mensagem de confirmação ao residente.
+
+
+Restrições/Validações
+Apenas residentes menores de idade precisam de autorização de saída.
+A data/hora de saída não pode ser anterior à data/hora atual.
+Todos os campos obrigatórios devem ser
+preenchidos.
+Cenário Alternativo – Edição de Solicitação
+Ações do Ator
+Ações do Sistema
+O residente acessa suas solicitações pendentes.
+3. O residente seleciona uma solicitação para editar.
+5. O residente modifica as informações necessárias.
+7. O residente confirma as alterações.
+2. Exibe as solicitações pendentes.
+4. Exibe o formulário com os dados da solicitação.
+6. Valida os dados alterados.
+8. Atualiza a solicitação no banco de dados.
+9. Notifica novamente os supervisores.
+Cenário de Exceção – Dados Inválidos
+Ações do Ator
+Ações do Sistema
+1. O residente insere dados inválidos na solicitação.
+2. Identifica os campos com problema.
+
+3.Notifica o residente sobre os erros.
+O residente corrige os dados inválidos.
+
+Nome do Caso de Uso
+UC07 – Aprovar Saída
+Caso de Uso Geral Ator Principal Atores Secundários
+
+Resumo
+
+
+
+
+Pré-Condições
+
+
+Pós-Condições
+
+Supervisor Residente
+Este caso de uso permite que o supervisor analise, aprove ou rejeite uma solicitação de saída feita por um residente.
+
+O supervisor deve estar autenticado no sistema.
+Deve existir pelo menos uma solicitação de saída pendente.
+A solicitação terá seu status alterado para aprovada
+ou rejeitada.
+
+Cenário Principal
+Ações do Ator
+Ações do Sistemas
+O supervisor acessa a funcionalidade de solicitações de saída.
+
+3. O supervisor seleciona uma solicitação específica.
+
+
+
+5. O supervisor avalia os dados e decide aprovar a solicitação.
+
+7. O supervisor confirma a aprovação.
+
+
+2. Exibe a lista de solicitações pendentes.
+
+
+4. Exibe os detalhes da solicitação.
+
+
+6. Valida a decisão.
+
+8. Atualiza o status da solicitação para "Aprovada".
+9. Notifica o residente sobre a aprovação.
+
+
+Restrições/Validações
+O supervisor deve incluir um comentário para solicitações rejeitadas.
+Solicitações muito próximas do horário de saída
+devem receber atenção especial.
+Cenário Alternativo – Rejeição de Solicitação
+Ações do Ator
+Ações do Sistema
+O supervisor avalia os dados e decide rejeitar a solicitação.
+O supervisor insere um motivo para a rejeição.
+4. O supervisor confirma a rejeição.
+
+3. Valida se o motivo foi informado.
+5. Atualiza o status da solicitação para "Rejeitada".
+6. Notifica o residente sobre a rejeição e o motivo.
+Cenário de Exceção – Solicitação Expirada
+Ações do Ator
+Ações do Sistema
+1. O supervisor acessa uma solicitação.
+
+4. O supervisor cancela a solicitação ou registra como expirada.
+2. Detecta que a data/hora de saída já passou.
+3. Alerta o supervisor que a solicitação está expirada.
+5. Atualiza o status da solicitação para "Expirada".
+
+
+
+Nome do Caso de Uso
+UC08 - Visualizar Avisos e Advertências
+
+
+Caso de Uso Geral
+Ator Principal Atores Secundários
+
+Resumo
+Pré-Condições Pós-Condições
+
+Residente
+
+
+Este caso de uso permite que o residente visualize avisos e advertências recebidas.
+
+1. O residente deve estar autenticado no sistema.
+1. O residente terá conhecimento dos avisos e advertências registrados para ele
+
+Cenário Principal
+Ações do Ator
+Ações do Sistemas
+1. O residente acessa a área de avisos e advertências.
+
+
+
+3. O residente seleciona um item específico para ver detalhes.
+
+
+
+
+5. O residente marca o item como lido.
+
+
+2. Exibe a lista de avisos e advertências do residente.
+
+
+4. Exibe os detalhes completos do aviso ou advertência selecionados.
+
+
+6.Registra que o residente visualizou o item.
+
+
+Restrições/Validações
+O residente só pode visualizar seus próprios avisos e advertências.
+O sistema deve manter histórico de leitura dos
+itens.
+Cenário Alternativo – Sem Avisos ou Advertências
+Ações do Ator
+Ações do Sistema
+O residente acessa a área de avisos e advertências.
+Verifica que não há itens para exibir.
+Informa que não há avisos ou advertências registrados.
+Cenário de Exceção – Notificação de Nova Advertência
+Ações do Ator
+Ações do Sistema
+O residente recebe notificação de nova advertência.
+O residente acessa o sistema para visualizar.
+
+3. O sistema destaca a nova advertência na lista.
+
+4. O residente visualiza a advertência.5. O sistema registra a visualização.
+
+Nome do Caso de Uso
+UC09 - Avaliar Limpeza de Quartos
+Caso de Uso Geral Ator Principal Atores Secundários
+
+Resumo
+Pré-Condições Pós-Condições
+
+Supervisor
+
+
+Este caso de uso permite que o supervisor registre a avaliação de limpeza dos dormitórios.
+
+O supervisor deve estar autenticado no sistema.
+Os quartos devem estar cadastrados no sistema.
+
+A avaliação de limpeza estará registrada no sistema.
+
+Cenário Principal
+Ações do Ator
+Ações do Sistemas
+O supervisor acessa a funcionalidade de avaliação de limpeza.
+
+
+
+3. O supervisor seleciona um dormitório específico.
+
+
+5. O supervisor preenche os critérios de avaliação.
+
+
+7. O supervisor confirma a avaliação.
+
+
+2. Exibe a lista de dormitórios.
+
+
+4. Exibe o formulário de avaliação de limpeza.
+
+
+6. Valida os dados inseridos.
+
+Registra a avaliação de limpeza no banco de dados.
+Atualiza o ranking de organização.
+Exibe mensagem de confirmação.
+
+
+Restrições/Validações
+
+A data da avaliação deve ser registrada automaticamente.
+Cenário Alternativo – Edição de Avaliação
+Ações do Ator
+Ações do Sistema
+O supervisor acessa avaliações anteriores.
+3. O supervisor seleciona uma avaliação para editar.
+5. O supervisor modifica as informações necessárias.
+7. O supervisor confirma as alterações.
+2. Exibe as avaliações realizadas.
+4. Exibe o formulário com os dados da avaliação.
+6. Valida os dados alterados.
+8. Atualiza a avaliação no banco de dados.
+9. Recalcula o ranking se necessário.
+Cenário de Exceção – Quarto Não Encontrado
+Ações do Ator
+Ações do Sistema
+1. O supervisor busca um quarto não cadastrado.
+3. O supervisor solicita cadastro do quarto ou seleciona outro.
+2. Informa que o quarto não está cadastrado.
+
+
+Nome do Caso de Uso
+UC10 - Aplicar Penalidade
+Caso de Uso Geral Ator Principal Atores Secundários
+
+Resumo
+Pré-Condições Pós-Condições
+
+Supervisor Residente
+
+Este caso de uso permite que o supervisor aplique uma penalidade a um residente com base na avaliação de limpeza do dormitório.
+
+O supervisor deve estar autenticado no sistema.
+Uma avaliação de limpeza deve ter sido.
+A penalidade estará registrada no sistema e o residente será notificado.
+
+Cenário Principal
+Ações do Ator
+Ações do Sistemas
+O supervisor acessa a avaliação de limpeza de um dormitório.
+
+
+3. O supervisor seleciona a opção "Aplicar Penalidade".
+
+
+5. O supervisor seleciona o tipo de penalidade e adiciona observações.
+7. O supervisor confirma a aplicação da penalidade
+
+2. Exibe os detalhes da avaliação.
+
+4. Exibe o formulário de penalidade.
+
+
+6.Valida os dados inseridos.
+
+Registra a penalidade no banco de dados.
+Notifica o(s) residente(s) sobre a penalidade.
+Exibe mensagem de confirmação.
+
+
+Restrições/Validações
+A penalidade deve estar vinculada a uma avaliação de limpeza.
+O tipo de penalidade deve seguir as normas institucionais.
+Todos os residentes do dormitório devem ser
+notificados.
+Cenário Alternativo – Advertência Verbal
+Ações do Ator
+Ações do Sistema
+O supervisor opta por aplicar apenas advertência verbal.
+O supervisor registra a advertência no sistema.
+
+3. Registra a advertência verbal.
+4. Notifica o residente sobre a advertência.
+Cenário de Exceção – Contestação da Penalidade
+Ações do Ator
+Ações do Sistema
+
+2. O supervisor analisa a contestação.
+1. Recebe contestação do residente sobre a
+penalidade.
+
+3. Exibe os detalhes da contestação.
+4. O supervisor mantém ou modifica a penalidade.5. Atualiza o status da penalidade.
+
+Nome do Caso de Uso
+UC11 - Gerar Relatórios
+Caso de Uso Geral Ator Principal Atores Secundários
+Resumo
+
+
+Pré-Condições Pós-Condições
+Supervisor/Gestor
+
+
+Este caso de uso permite que o supervisor ou gestor gere relatórios sobre presença, limpeza, ocorrências e advertências.
+O supervisor/gestor deve estar autenticado no sistema.
+Devem existir dados suficientes para geração de relatórios.
+O relatório solicitado será gerado e disponibilizado para visualização/download.
+
+Cenário Principal
+Ações do Ator
+Ações do Sistemas
+O supervisor/gestor acessa a funcionalidade de relatórios.
+
+
+3. O supervisor/gestor seleciona o tipo de relatório desejado.
+
+5. O supervisor/gestor preenche os filtros e parâmetros necessários.
+
+
+7. O supervisor/gestor confirma a geração do relatório.
+
+2. Exibe os tipos de relatórios disponíveis.
+
+
+4. Exibe os parâmetros para geração do relatório.
+
+6. Valida os parâmetros.
+
+8. Processa os dados e gera o relatório.
+9. Exibe o relatório na tela e oferece opção de download.
+
+
+Restrições/Validações
+Filtros temporais devem ser válidos data inicial/data final.
+Deve haver dados suficientes para o período selecionado.
+Relatórios com dados sensíveis devem ser acessíveis
+apenas a usuários autorizados.
+Cenário Alternativo – Exportação de Relatório
+Ações do Ator
+Ações do Sistema
+O supervisor/gestor visualiza o relatório gerado.
+O supervisor/gestor seleciona a opção de exportar relatório.
+4. O supervisor/gestor seleciona o formato desejado.
+
+3. Exibe as opções de formato (PDF, Excel, etc.).
+5. Dera o arquivo no formato solicitado.
+6. Disponibiliza o arquivo para download.
+Cenário de Exceção – Dados Insuficientes
+Ações do Ator
+Ações do Sistema
+1. O supervisor/gestor tenta gerar um relatório sem dados suficientes.
+4. O supervisor/gestor modifica os parâmetros ou cancela a operação.
+2. Detecta a falta de dados no período selecionado.
+3. Notifica o usuário sobre a ausência de dados.
+
+
+
+Nome do Caso de Uso
+UC12 - Ver Ranking de Organização
+Caso de Uso Geral Ator Principal Atores Secundários
+
+Resumo
+Pré-Condições Pós-Condições
+
+Residente
+
+
+Este caso de uso permite que o residente visualize o ranking de organização.
+
+O residente deve estar autenticado no sistema.
+O ranking de organização deve estar atualizado.
+
+O residente terá visualizado o ranking atual de organização.
+
+Cenário Principal
+Ações do Ator
+Ações do Sistemas
+O residente acessa a funcionalidade de ranking de organização.
+
+
+3. O residente visualiza a posição de seu dormitório e demais informações.
+
+4. O residente pode verificar detalhes do ranking.
+
+
+2. Exibe o ranking atualizado dos dormitórios.
+
+
+
+
+5. Exibe os detalhes solicitados.
+
+
+Restrições/Validações
+
+O ranking deve estar atualizado com as avaliações de limpeza mais recentes.
+O residente pode ver a posição de todos os dormitórios, mas detalhes específicos apenas do
+seu.
+Cenário Alternativo – Filtro por Período
+Ações do Ator
+Ações do Sistema
+O residente seleciona a opção de visualizar ranking por período.
+
+3. O residente seleciona o período desejado.
+2. Exibe as opções de período (semanal, mensal, semestral).
+4. Atualiza o ranking conforme o período selecionado.
+Cenário de Exceção – Ranking em Atualização
+Ações do Ator
+Ações do Sistema
+1. O residente tenta acessar o ranking durante processamento.
+Informa que o ranking está em atualização.
+Sugere que o residente tente novamente em alguns minutos.
+
+
+Nome do Caso de Uso
+UC14 – Gerenciar Supervisor
+Caso de Uso Geral Ator Principal Atores Secundários
+
+Resumo
+Pré-Condições Pós-Condições
+
+Gestor
+
+
+
+Este caso de uso permite que o gestor cadastre e edite dados de supervisores.
+
+
+1. O gestor deve estar autenticado no sistema.
+1. Os dados do supervisor estarão atualizados no sistema.
+
+Cenário Principal
+Ações do Ator
+Ações do Sistemas
+1. O gestor acessa a funcionalidade de gerenciamento de supervisores
+
+
+
+3. O gestor seleciona um supervisor ou a opção de cadastrar novo supervisor.
+
+
+5. O gestor preenche/altera os dados do supervisor.
+
+7. O gestor confirma as alterações.
+
+
+2. Exibe a lista de supervisores cadastrados.
+
+
+4. Exibe o formulário com os dados do supervisor selecionado ou formulário em branco para novo cadastro
+
+
+6. Valida os dados inseridos.
+8. Registra as informações no banco de dados.
+9. Exibe mensagem de sucesso.
+
+
+Restrições/Validações
+
+
+1. Campos obrigatórios devem ser preenchidos.
+Cenário Alternativo – Credenciais Inválidas
+Ações do Ator
+Ações do Sistema
+1. O gestor busca um supervisor existente.
+
+3. O gestor edita as informações necessárias.
+5. O gestor confirma as alterações.
+2. Exibe os dados do supervisor.
+
+4. Valida os dados alterados.
+6. Atualiza as informações no banco de dados.
+7. Exibe mensagem de sucesso.
+Cenário de Exceção – Sistema Indisponível
+Ações do Ator
+Ações do Sistema
+1. O gestor insere dados inválidos.
+
+4. O gestor corrige os dados.
+2. Identifica os dados inválidos.
+3. Notifica o gestor sobre os campos com problema.
+
+
+Nome do Caso de Uso
+UC015 - Gerenciar Residentes
+Caso de Uso Geral Ator Principal Atores Secundários Resumo
+
+Pré-Condições Pós-Condições
+
+Supervisor\Gestor
+
+Este caso de uso permite que o supervisor cadastre e edite dados pessoais, ocorrências, informações médicas e histórico de presença de um residente.
+
+O supervisor/Gestor deve estar autenticado no sistema.
+O residente deve estar matriculado na instituição. Os dados do residente estarão atualizados no
+sistema.
+
+Cenário Principal
+Ações do Ator
+Ações do Sistemas
+O supervisor/Gestor acessa a funcionalidade de gerenciamento de residentes.
+
+
+3. O supervisor/Gestor seleciona o residente ou a opção de cadastrar novo residente.
+
+
+5. O supervisor/Gestor preenche/altera os dados pessoais, ocorrências, informações médicas ou histórico de presença.
+
+
+7. O supervisor confirma as alterações.
+
+
+2. O sistema exibe a lista de residentes cadastrados.
+
+
+4. O sistema exibe o formulário com os dados do residente selecionado ou formulário em branco para novo cadastro.
+
+
+6. O sistema valida os dados inseridos.
+
+
+8. O sistema registra as informações no banco de dados.
+9. O sistema exibe mensagem de sucesso.
+
+
+Restrições/Validações
+Campos obrigatórios devem ser preenchidos.
+O residente deve estar matriculado na instituição.
+Dados médicos são informações sensíveis e devem ser tratados conforme LGPD.
+Cenário Alternativo – Edição de Dados
+Ações do Ator
+Ações do Sistema
+O supervisor busca um residente existente.
+3. O supervisor edita as informações necessárias.
+5. O supervisor confirma as alterações.
+2. O sistema exibe os dados do residente.
+4. O sistema valida os dados alterados.
+6. O sistema atualiza as informações no banco de dados.
+7. O sistema exibe mensagem de sucesso.
+Cenário de Exceção – Dados Inválidos
+Ações do Ator
+Ações do Sistema
+1. O supervisor insere dados inválidos.
+4. O supervisor corrige os dados.
+2. O sistema identifica os dados inválidos.
+3. O sistema notifica o supervisor sobre os campos com problema.
+
+
+Nome do Caso de Uso
+UC16 – Gerenciar Quarto
+Caso de Uso Geral Ator Principal Atores Secundários
+
+Resumo
+
+
+
+Pré-Condições Pós-Condições
+
+Gestor
+
+
+
+Este caso de uso permite que o gestor cadastre e edite informações sobre os quartos.
+
+1. O gestor deve estar autenticado no sistema.
+
+1. As informações dos quartos estarão atualizadas no sistema.
+
+Cenário Principal
+Ações do Ator
+Ações do Sistemas
+1. O gestor acessa a funcionalidade de gerenciamento de quartos.
+
+
+
+3. O gestor seleciona um quarto ou a opção de cadastrar novo quarto.
+
+
+5. O gestor preenche/altera os dados do quarto.
+
+7. O gestor confirma as alterações.
+
+
+2. Exibe a lista de quartos cadastrados.
+
+
+4. Exibe o formulário com os dados do quarto selecionado ou formulário em branco para novo cadastro.
+
+
+6. Valida os dados inseridos.
+8. Registra as informações no banco de dados.
+9. Exibe mensagem de sucesso.
+
+
+Restrições/Validações
+
+
+Campos obrigatórios devem ser preenchidos.
+O número do quarto deve ser único.
+Cenário Alternativo – Credenciais Inválidas
+Ações do Ator
+Ações do Sistema
+O gestor busca um quarto existente.
+
+3. O gestor edita as informações necessárias.
+5. O gestor confirma as alterações.
+2. Exibe os dados do quarto.
+
+4. Valida os dados alterados.
+6. Atualiza as informações no banco de dados.
+7. Exibe mensagem de sucesso.
+Cenário de Exceção – Sistema Indisponível
+Ações do Ator
+Ações do Sistema
+1. O gestor insere dados inválidos.
+
+4. O gestor corrige os dados.
+2. Identifica os dados inválidos.
+3. Notifica o gestor sobre os campos com problema.
+
+
+
+
+Diagrama de Classe de Domínio
+
+Figura 2 - Diagrama de Classe
+
+
+Diagrama de Sequência
+ Diagrama de Entidade e relacionamento 
+Diagrama DER - Diagrama 1 
+ Projeto de Interface 
+Tela de Login
+Página Inicial do Supervisor Gerenciar Residente (Gestor)
+Registrar Chamada Noturna (Supervisor)Solicitar Autorização de Saída (Residente)
+Aprovar/Rejeitar Autorização de Saída (Supervisor)Avaliar Limpeza de Quartos (Supervisor)
+Ver Ranking de Organização (Residente)Visualizar Avisos (Residente)
+Visualizar Advertências (Residente)Gerenciar Supervisores e Quartos (Gestor)
+Gerar Relatórios (Gestor)
+
+
+Requisitos de Performance
+
+Tempo de Resposta: Máximo de 2 segundos para operações como solicitações e consultas.
+Taxa de Transferência: Suporte a 50 transações por minuto em horários de pico.
+Capacidade: Gerenciamento simultâneo de até 250 residentes.
+Modos de Degradação: Operação básica mantida em caso de falhas parciais (ex.: acesso a relatórios offline).
+Utilização de Recursos: Hospedagem VPS com 2 GB de RAM, 1 CPU e 50 GB de armazenamento.
+
+Atributos do Sistema de Software
+Restrições do Design
+
+Desenvolvimento restrito à plataforma web, sem suporte a aplicativos móveis.
+Integração obrigatória com autenticação institucional existente (ex.: LDAP ou SSO).
+
+
+Interfaces
+
+Interface de Usuário: O sistema deve apresentar uma interface web responsiva, adaptável a desktops e dispositivos móveis. O design será intuitivo, com uma tela de login clara, dashboards interativos para supervisores e residentes, e formulários simplificados para todas as operações.
+Interfaces de Software: O SAGER deverá se integrar com o sistema de autenticação institucional existente no IF Goiano (ex.: LDAP, SSO ou similar) para a validação centralizada das credenciais de todos os usuários.
+Interfaces de Comunicação: Toda a comunicação entre o cliente (navegador) e o servidor será criptografada utilizando o protocolo HTTPS para garantir a segurança e a integridade dos dados trafegados.
+Interfaces de Software
+Integração com o sistema de autenticação institucional do IF Goiano (ex.: LDAP ou SSO) para validação de credenciais de usuários.
+
+
+Observações Legais, de Direitos Autorais
+
+Propriedade intelectual pertence ao IF Goiano; uso exclusivo no Campus Urutaí.
+Conformidade com a LGPD para proteção de dados pessoais.
+
+
+Outros Requisitos
+Requisitos de Usabilidade
+
+Tempo de aprendizado: 2 horas para supervisores e 30 minutos para residentes.
+Interface intuitiva, inspirada em padrões como Material Design ou Bootstrap.
+Taxa de erro do usuário inferior a 5% após treinamento.
+
+Requisitos de Confiabilidade
+
+Disponibilidade: 99% de uptime mensal, exceto manutenções programadas.
+MTBF: 500 horas de operação sem falhas críticas.
+MTTR: Reparo em até 4 horas após falha detectada.
+Exatidão: Registro preciso de presença e saídas, sem duplicatas ou perdas.
+
+
+Suportabilidade
+
+Código documentado com padrões claros (ex.: PEP 8 para Python, JSDoc para JavaScript).
+Suporte técnico por equipe de TI e alunos bolsistas do campus.
+Ferramentas de monitoramento (ex.: logs) para facilitar manutenção.
+
+
+Requisitos de Sistema de Ajuda e de Documentação de Usuário On-line
+
+Manual do usuário integrado ao sistema, com tutoriais por funcionalidade.
+Seção de perguntas frequentes (FAQ) acessível na interface.
+
+
+Requisitos de Licenciamento
+
+Software de código aberto interno, sem dependência de licenças comerciais externas.
+Uso restrito ao IF Goiano - Campus Urutaí.
