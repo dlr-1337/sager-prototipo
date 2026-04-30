@@ -1,5 +1,7 @@
 // Gestor (admin) views: dashboard, residentes, supervisores, quartos, relatórios
 const D = window.SAGER_DATA;
+const textMatch = (value, query) => String(value || "").toLowerCase().includes(String(query || "").toLowerCase());
+const uniqueValues = (items, key) => [...new Set(items.map(item => item[key]).filter(Boolean))];
 
 const GestorDashboard = ({ onNav, onToast }) => {
   const totalResidents = D.residents.length;
@@ -32,19 +34,63 @@ const GestorDashboard = ({ onNav, onToast }) => {
 
 const GestorResidents = ({ onToast }) => {
   const [search, setSearch] = React.useState("");
+  const [block, setBlock] = React.useState("Todos");
+  const [course, setCourse] = React.useState("Todos");
+  const [status, setStatus] = React.useState("Todos");
+  const [ageGroup, setAgeGroup] = React.useState("Todos");
   const [editing, setEditing] = React.useState(null);
+  const courses = uniqueValues(D.residents, "course");
+  const statuses = uniqueValues(D.residents, "status");
   const filtered = D.residents.filter(r =>
-    r.name.toLowerCase().includes(search.toLowerCase()) ||
-    r.room.toLowerCase().includes(search.toLowerCase())
+    (textMatch(r.name, search) || textMatch(r.room, search) || textMatch(r.email, search)) &&
+    (block === "Todos" || r.block === block) &&
+    (course === "Todos" || r.course === course) &&
+    (status === "Todos" || r.status === status) &&
+    (ageGroup === "Todos" || (ageGroup === "Menores" ? r.minor : !r.minor))
   );
+  const resetFilters = () => {
+    setSearch("");
+    setBlock("Todos");
+    setCourse("Todos");
+    setStatus("Todos");
+    setAgeGroup("Todos");
+  };
 
   return (
     <>
-      <div className="toolbar">
-        <input className="search-input" placeholder="Buscar por nome ou quarto..." value={search} onChange={e => setSearch(e.target.value)} />
-        <button className="btn btn-outline"><Icon name="filter" /> Filtros</button>
+      <div className="page-actions">
         <button className="btn btn-primary" onClick={() => setEditing({ new: true })}><Icon name="plus" /> Novo residente</button>
       </div>
+      <FilterPanel resultText={`${filtered.length} de ${D.residents.length} residentes`} actions={<ClearFiltersButton onClick={resetFilters} />}>
+        <FilterField label="Buscar" wide>
+          <input className="search-input" placeholder="Nome, quarto ou e-mail..." value={search} onChange={e => setSearch(e.target.value)} />
+        </FilterField>
+        <FilterField label="Bloco">
+          <select className="select" value={block} onChange={e => setBlock(e.target.value)}>
+            <option>Todos</option>
+            {(D.blocks || []).map(b => <option key={b.id} value={b.id}>{b.label}</option>)}
+          </select>
+        </FilterField>
+        <FilterField label="Curso">
+          <select className="select" value={course} onChange={e => setCourse(e.target.value)}>
+            <option>Todos</option>
+            {courses.map(c => <option key={c}>{c}</option>)}
+          </select>
+        </FilterField>
+        <FilterField label="Status">
+          <select className="select" value={status} onChange={e => setStatus(e.target.value)}>
+            <option>Todos</option>
+            {statuses.map(s => <option key={s}>{s}</option>)}
+          </select>
+        </FilterField>
+        <FilterField label="Faixa etária">
+          <select className="select" value={ageGroup} onChange={e => setAgeGroup(e.target.value)}>
+            <option>Todos</option>
+            <option>Menores</option>
+            <option>Maiores</option>
+          </select>
+        </FilterField>
+      </FilterPanel>
 
       <div className="card">
         <table className="table">
@@ -122,18 +168,57 @@ const GestorResidents = ({ onToast }) => {
 };
 
 const GestorSupervisors = ({ onToast }) => {
+  const [supervisors, setSupervisors] = React.useState(D.supervisors);
+  const [search, setSearch] = React.useState("");
+  const [shift, setShift] = React.useState("Todos");
+  const [status, setStatus] = React.useState("Todos");
   const [editing, setEditing] = React.useState(null);
+  const filtered = supervisors.filter(s =>
+    (textMatch(s.name, search) || textMatch(s.email, search) || textMatch(s.phone, search)) &&
+    (shift === "Todos" || s.shift === shift) &&
+    (status === "Todos" || (status === "Ativo" ? s.active : !s.active))
+  );
+  const resetFilters = () => {
+    setSearch("");
+    setShift("Todos");
+    setStatus("Todos");
+  };
+  const removeSupervisor = (supervisor) => {
+    if (!window.confirm(`Remover ${supervisor.name} da lista de supervisores?`)) return;
+    setSupervisors(items => items.filter(item => item.id !== supervisor.id));
+    onToast("Supervisor removido");
+  };
+
   return (
     <>
-      <div className="toolbar">
-        <input className="search-input" placeholder="Buscar supervisor..." />
+      <div className="page-actions">
         <button className="btn btn-primary" onClick={() => setEditing({ new: true })}><Icon name="plus" /> Novo supervisor</button>
       </div>
+      <FilterPanel resultText={`${filtered.length} de ${supervisors.length} supervisores`} actions={<ClearFiltersButton onClick={resetFilters} />}>
+        <FilterField label="Buscar" wide>
+          <input className="search-input" placeholder="Nome, e-mail ou telefone..." value={search} onChange={e => setSearch(e.target.value)} />
+        </FilterField>
+        <FilterField label="Turno">
+          <select className="select" value={shift} onChange={e => setShift(e.target.value)}>
+            <option>Todos</option>
+            <option>Diurno</option>
+            <option>Noturno</option>
+            <option>Integral</option>
+          </select>
+        </FilterField>
+        <FilterField label="Status">
+          <select className="select" value={status} onChange={e => setStatus(e.target.value)}>
+            <option>Todos</option>
+            <option>Ativo</option>
+            <option>Inativo</option>
+          </select>
+        </FilterField>
+      </FilterPanel>
       <div className="card">
         <table className="table">
           <thead><tr><th>Nome</th><th>E-mail</th><th>Telefone</th><th>Turno</th><th>Desde</th><th>Status</th><th></th></tr></thead>
           <tbody>
-            {D.supervisors.map(s => (
+            {filtered.map(s => (
               <tr key={s.id}>
                 <td>
                   <div className="flex items-center gap-3">
@@ -146,7 +231,12 @@ const GestorSupervisors = ({ onToast }) => {
                 <td data-label="Turno"><Badge kind={s.shift === "Noturno" ? "info" : "default"}>{s.shift}</Badge></td>
                 <td data-label="Desde">{new Date(s.since).toLocaleDateString("pt-BR")}</td>
                 <td data-label="Status">{s.active ? <Badge kind="success" dot>Ativo</Badge> : <Badge>Inativo</Badge>}</td>
-                <td><button className="btn btn-ghost btn-sm" onClick={() => setEditing(s)}><Icon name="edit" /></button></td>
+                <td>
+                  <div className="flex gap-2">
+                    <button className="btn btn-ghost btn-sm" onClick={() => setEditing(s)} title="Editar supervisor"><Icon name="edit" /></button>
+                    <button className="btn btn-ghost btn-sm" onClick={() => removeSupervisor(s)} title="Remover supervisor"><Icon name="trash" /></button>
+                  </div>
+                </td>
               </tr>
             ))}
           </tbody>
@@ -186,19 +276,50 @@ const GestorSupervisors = ({ onToast }) => {
 };
 
 const GestorRooms = ({ onToast }) => {
+  const [search, setSearch] = React.useState("");
+  const [block, setBlock] = React.useState("Todos");
+  const [floor, setFloor] = React.useState("Todos");
+  const [occupancy, setOccupancy] = React.useState("Todos");
   const [editing, setEditing] = React.useState(null);
+  const floors = uniqueValues(D.rooms, "floor");
+  const filtered = D.rooms.filter(rm =>
+    (textMatch(rm.number, search) || textMatch(rm.block, search) || textMatch(rm.floor, search)) &&
+    (block === "Todos" || rm.block === block) &&
+    (floor === "Todos" || rm.floor === floor) &&
+    (occupancy === "Todos" ||
+      (occupancy === "Com vagas" ? rm.occupants < rm.capacity : rm.occupants >= rm.capacity))
+  );
+  const resetFilters = () => {
+    setSearch("");
+    setBlock("Todos");
+    setFloor("Todos");
+    setOccupancy("Todos");
+  };
+
   return (
     <>
-      <div className="toolbar">
-        <input className="search-input" placeholder="Buscar quarto..." />
-        <select className="select" style={{ width: 180 }}><option>Todos os blocos</option>{(D.blocks || []).map(b => <option key={b.id}>{b.label}</option>)}</select>
+      <div className="page-actions">
         <button className="btn btn-primary" onClick={() => setEditing({ new: true })}><Icon name="plus" /> Novo quarto</button>
       </div>
+      <FilterPanel resultText={`${filtered.length} de ${D.rooms.length} quartos`} actions={<ClearFiltersButton onClick={resetFilters} />}>
+        <FilterField label="Buscar" wide>
+          <input className="search-input" placeholder="Número, bloco ou andar..." value={search} onChange={e => setSearch(e.target.value)} />
+        </FilterField>
+        <FilterField label="Bloco">
+          <select className="select" value={block} onChange={e => setBlock(e.target.value)}><option>Todos</option>{(D.blocks || []).map(b => <option key={b.id} value={b.id}>{b.label}</option>)}</select>
+        </FilterField>
+        <FilterField label="Andar">
+          <select className="select" value={floor} onChange={e => setFloor(e.target.value)}><option>Todos</option>{floors.map(f => <option key={f}>{f}</option>)}</select>
+        </FilterField>
+        <FilterField label="Ocupação">
+          <select className="select" value={occupancy} onChange={e => setOccupancy(e.target.value)}><option>Todos</option><option>Com vagas</option><option>Lotados</option></select>
+        </FilterField>
+      </FilterPanel>
       <div className="card">
         <table className="table">
           <thead><tr><th>Quarto</th><th>Bloco</th><th>Andar</th><th>Capacidade</th><th>Ocupação</th><th></th></tr></thead>
           <tbody>
-            {D.rooms.map(rm => (
+            {filtered.map(rm => (
               <tr key={rm.id}>
                 <td className="font-semibold">{rm.number}</td>
                 <td data-label="Bloco">{rm.block}</td>
@@ -239,11 +360,24 @@ const GestorRooms = ({ onToast }) => {
 
 const GestorReports = ({ onToast }) => {
   const [type, setType] = React.useState("presenca");
+  const [startDate, setStartDate] = React.useState("2026-04-01");
+  const [endDate, setEndDate] = React.useState("2026-04-26");
+  const [format, setFormat] = React.useState("PDF");
+  const [block, setBlock] = React.useState("Todos");
+  const [groupBy, setGroupBy] = React.useState("Residente");
   const reports = [
     { id: "presenca", title: "Relatório de Presença", desc: "Chamadas noturnas e ausências por período", icon: "moon" },
     { id: "limpeza", title: "Relatório de Limpeza", desc: "Avaliações de organização e ranking", icon: "sparkles" },
     { id: "saidas", title: "Relatório de Saídas", desc: "Solicitações, aprovações e rejeições", icon: "door" },
   ];
+  const activeReport = reports.find(r => r.id === type);
+  const resetFilters = () => {
+    setStartDate("2026-04-01");
+    setEndDate("2026-04-26");
+    setFormat("PDF");
+    setBlock("Todos");
+    setGroupBy("Residente");
+  };
   return (
     <>
       <div className="grid-3 mb-5">
@@ -263,33 +397,27 @@ const GestorReports = ({ onToast }) => {
         ))}
       </div>
 
-      <div className="card">
-        <div className="card-header"><h3 className="card-title">Parâmetros do relatório</h3></div>
-        <div className="card-body">
-          <div className="grid-3 mb-4">
-            <div className="field"><label className="label">Data inicial</label><input className="input" type="date" defaultValue="2026-04-01" /></div>
-            <div className="field"><label className="label">Data final</label><input className="input" type="date" defaultValue="2026-04-26" /></div>
-            <div className="field">
-              <label className="label">Formato</label>
-              <select className="select"><option>PDF</option><option>Excel (XLSX)</option><option>CSV</option></select>
-            </div>
-          </div>
-          <div className="grid-2 mb-4">
-            <div className="field">
-              <label className="label">Filtrar por bloco</label>
-              <select className="select"><option>Todos</option>{(D.blocks || []).map(b => <option key={b.id}>{b.label}</option>)}</select>
-            </div>
-            <div className="field">
-              <label className="label">Agrupar por</label>
-              <select className="select"><option>Residente</option><option>Quarto</option><option>Bloco</option><option>Data</option></select>
-            </div>
-          </div>
-          <div className="flex gap-3">
-            <button className="btn btn-primary" onClick={() => onToast("Relatório gerado e baixado")}>
-              <Icon name="download" /> Gerar relatório
-            </button>
-          </div>
-        </div>
+      <FilterPanel title="Parâmetros do relatório" resultText={activeReport?.title} actions={<ClearFiltersButton onClick={resetFilters} />}>
+        <FilterField label="Data inicial">
+          <input className="input" type="date" value={startDate} onChange={e => setStartDate(e.target.value)} />
+        </FilterField>
+        <FilterField label="Data final">
+          <input className="input" type="date" value={endDate} onChange={e => setEndDate(e.target.value)} />
+        </FilterField>
+        <FilterField label="Formato">
+          <select className="select" value={format} onChange={e => setFormat(e.target.value)}><option>PDF</option><option>Excel (XLSX)</option><option>CSV</option></select>
+        </FilterField>
+        <FilterField label="Bloco">
+          <select className="select" value={block} onChange={e => setBlock(e.target.value)}><option>Todos</option>{(D.blocks || []).map(b => <option key={b.id}>{b.label}</option>)}</select>
+        </FilterField>
+        <FilterField label="Agrupar por">
+          <select className="select" value={groupBy} onChange={e => setGroupBy(e.target.value)}><option>Residente</option><option>Quarto</option><option>Bloco</option><option>Data</option></select>
+        </FilterField>
+      </FilterPanel>
+      <div className="page-actions">
+        <button className="btn btn-primary" onClick={() => onToast("Relatório gerado e baixado")}>
+          <Icon name="download" /> Gerar relatório
+        </button>
       </div>
     </>
   );

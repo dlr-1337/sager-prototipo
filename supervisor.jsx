@@ -1,5 +1,27 @@
 // Supervisor views: dashboard, chamada noturna por blocos, avaliar limpeza, aprovar saídas, advertências (notificar), notificações
 const SD = window.SAGER_DATA;
+const EXIT_RULES = SD.exitTypeRules || {};
+const EXIT_TYPES = window.SAGER_EXIT_TYPES || Object.keys(EXIT_RULES);
+const ROLLCALL_AT = new Date("2026-04-29T22:30:00");
+const supTextMatch = (value, query) => String(value || "").toLowerCase().includes(String(query || "").toLowerCase());
+const parseDemoDate = (value) => new Date(String(value || "").replace(" ", "T"));
+const residentFor = (residentId) => SD.residents.find(r => r.id === residentId);
+const exitRuleFor = (type) => EXIT_RULES[type] || { label: type, channels: ["WhatsApp"], needsFamilyAuthorization: false, authorization: "Notificação operacional" };
+const hasFamilyAuthorization = (request) => !!exitRuleFor(request.type).needsFamilyAuthorization;
+const coversRollCall = (request, date = ROLLCALL_AT) =>
+  request.status === "Aprovada" && parseDemoDate(request.out) <= date && parseDemoDate(request.back) >= date;
+const approvedExitForResident = (residentId) => SD.exitRequests.find(request => request.residentId === residentId && coversRollCall(request));
+
+function ExitRuleBadges({ type }) {
+  const rule = exitRuleFor(type);
+  return (
+    <div className="flex gap-2" style={{ flexWrap: "wrap" }}>
+      {(rule.channels || []).map(channel => (
+        <Badge key={channel} kind={channel === "Documento" ? "warning" : channel === "Ligação" || channel === "Responsáveis" ? "info" : "default"}>{channel}</Badge>
+      ))}
+    </div>
+  );
+}
 
 const SupervisorDashboard = ({ onNav }) => {
   const pending = SD.exitRequests.filter(e => e.status === "Pendente").length;
@@ -57,7 +79,7 @@ const SupervisorDashboard = ({ onNav }) => {
                 <div className="notif-icon info"><Icon name="door" /></div>
                 <div className="notif-content">
                   <div className="notif-title">Nova solicitação de saída — Gabriela Faria</div>
-                  <div className="notif-meta">Hoje, 20:44 · Saída longa (final de semana)</div>
+                  <div className="notif-meta">Hoje, 20:44 · Pernoite (final de semana)</div>
                 </div>
               </div>
             </div>
@@ -75,6 +97,9 @@ const RollCall = ({ onToast }) => {
     SD.rollCallToday.forEach(r => m[r.residentId] = r.status);
     return m;
   });
+  const [search, setSearch] = React.useState("");
+  const [blockFilter, setBlockFilter] = React.useState("Todos");
+  const [statusFilter, setStatusFilter] = React.useState("Todos");
   const [openBlocks, setOpenBlocks] = React.useState(() => {
     const o = {};
     (SD.blocks || []).forEach(b => { o[b.id] = true; });
@@ -83,19 +108,39 @@ const RollCall = ({ onToast }) => {
   const set = (id, s) => setStatuses(prev => ({ ...prev, [id]: s }));
   const total = SD.rollCallToday.length;
   const filled = Object.values(statuses).filter(Boolean).length;
+  const authorizedAbsences = SD.rollCallToday.filter(r => statuses[r.residentId] === "ausente" && approvedExitForResident(r.residentId)).length;
+  const unauthorizedAbsences = SD.rollCallToday.filter(r => statuses[r.residentId] === "ausente" && !approvedExitForResident(r.residentId)).length;
 
-  // Agrupar por bloco
+  const visibleRollCall = SD.rollCallToday.filter(r => {
+    const cur = statuses[r.residentId];
+    const approvedExit = approvedExitForResident(r.residentId);
+    return (
+      (supTextMatch(r.name, search) || supTextMatch(r.room, search)) &&
+      (blockFilter === "Todos" || r.block === blockFilter) &&
+      (statusFilter === "Todos" ||
+        (statusFilter === "Pendentes" && !cur) ||
+        (statusFilter === "Presentes" && cur === "presente") ||
+        (statusFilter === "Ausentes autorizados" && cur === "ausente" && approvedExit) ||
+        (statusFilter === "Ausentes sem autorização" && cur === "ausente" && !approvedExit))
+    );
+  });
+
   const byBlock = (SD.blocks || []).map(b => ({
     block: b,
-    residents: SD.rollCallToday.filter(r => r.block === b.id),
+    residents: visibleRollCall.filter(r => r.block === b.id),
   })).filter(g => g.residents.length > 0);
 
   const blockStats = (residents) => {
     const presente = residents.filter(r => statuses[r.residentId] === "presente").length;
-    const justif = residents.filter(r => statuses[r.residentId] === "justificado").length;
     const ausente = residents.filter(r => statuses[r.residentId] === "ausente").length;
-    const pend = residents.length - (presente + justif + ausente);
-    return { presente, justif, ausente, pend, total: residents.length };
+    const autorizado = residents.filter(r => statuses[r.residentId] === "ausente" && approvedExitForResident(r.residentId)).length;
+    const pend = residents.length - (presente + ausente);
+    return { presente, ausente, autorizado, pend, total: residents.length };
+  };
+  const resetFilters = () => {
+    setSearch("");
+    setBlockFilter("Todos");
+    setStatusFilter("Todos");
   };
 
   return (
@@ -107,11 +152,34 @@ const RollCall = ({ onToast }) => {
             <div className="text-muted">Horário programado: 22:30 · Apenas residentes menores de idade · Agrupado por bloco</div>
           </div>
           <div className="flex items-center gap-3">
-            <div className="text-muted">{filled} de {total} marcados</div>
-            <button className="btn btn-primary btn-lg" onClick={() => onToast("Chamada registrada com sucesso")}><Icon name="check" /> Confirmar chamada</button>
+            <div className="text-muted">{filled} de {total} marcados · {authorizedAbsences} ausências autorizadas · {unauthorizedAbsences} sem autorização</div>
+            <button className="btn btn-primary btn-lg" onClick={() => onToast(`Chamada registrada: ${unauthorizedAbsences} ausência(s) sem autorização e ${authorizedAbsences} autorizada(s)`)}>
+              <Icon name="check" /> Confirmar chamada
+            </button>
           </div>
         </div>
       </div>
+
+      <FilterPanel resultText={`${visibleRollCall.length} de ${total} residentes`} actions={<ClearFiltersButton onClick={resetFilters} />}>
+        <FilterField label="Buscar" wide>
+          <input className="search-input" placeholder="Residente ou quarto..." value={search} onChange={e => setSearch(e.target.value)} />
+        </FilterField>
+        <FilterField label="Bloco">
+          <select className="select" value={blockFilter} onChange={e => setBlockFilter(e.target.value)}>
+            <option>Todos</option>
+            {(SD.blocks || []).map(b => <option key={b.id} value={b.id}>{b.label}</option>)}
+          </select>
+        </FilterField>
+        <FilterField label="Situação">
+          <select className="select" value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
+            <option>Todos</option>
+            <option>Pendentes</option>
+            <option>Presentes</option>
+            <option>Ausentes autorizados</option>
+            <option>Ausentes sem autorização</option>
+          </select>
+        </FilterField>
+      </FilterPanel>
 
       {byBlock.map(({ block, residents }) => {
         const stats = blockStats(residents);
@@ -134,7 +202,7 @@ const RollCall = ({ onToast }) => {
               </div>
               <div className="block-header-right">
                 <span className="block-stat block-stat-pres" title="Presentes">{stats.presente}</span>
-                <span className="block-stat block-stat-just" title="Justificados">{stats.justif}</span>
+                <span className="block-stat block-stat-just" title="Ausentes com saída aprovada">{stats.autorizado}</span>
                 <span className="block-stat block-stat-aus" title="Ausentes">{stats.ausente}</span>
                 <span className="block-stat block-stat-pend" title="Pendentes">{stats.pend}</span>
                 <Icon name="chevronRight" className="ico" style={{ transform: isOpen ? "rotate(90deg)" : "rotate(0)", transition: "transform 0.15s" }} />
@@ -144,16 +212,26 @@ const RollCall = ({ onToast }) => {
               <div className="block-body">
                 {residents.map(r => {
                   const cur = statuses[r.residentId];
+                  const approvedExit = approvedExitForResident(r.residentId);
                   return (
                     <div key={r.residentId} className="rollcall-row">
                       <Avatar initials={r.name.split(" ").map(n => n[0]).slice(0, 2).join("")} />
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div className="font-semibold" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{r.name}</div>
                         <div className="text-subtle" style={{ fontSize: 13 }}>Quarto {r.room}</div>
+                        {cur === "ausente" && approvedExit && (
+                          <div className="mt-2">
+                            <Badge kind="success">Saída aprovada: {approvedExit.type}</Badge>
+                          </div>
+                        )}
+                        {cur === "ausente" && !approvedExit && (
+                          <div className="mt-2">
+                            <Badge kind="danger">Sem autorização prévia</Badge>
+                          </div>
+                        )}
                       </div>
                       <div className="rollcall-actions">
                         <button className={`presence-btn present ${cur === "presente" ? "active" : ""}`} onClick={() => set(r.residentId, "presente")}>Presente</button>
-                        <button className={`presence-btn justified ${cur === "justificado" ? "active" : ""}`} onClick={() => set(r.residentId, "justificado")}>Justificado</button>
                         <button className={`presence-btn absent ${cur === "ausente" ? "active" : ""}`} onClick={() => set(r.residentId, "ausente")}>Ausente</button>
                       </div>
                     </div>
@@ -170,16 +248,27 @@ const RollCall = ({ onToast }) => {
 
 const ExitApproval = ({ onToast }) => {
   const [requests, setRequests] = React.useState(SD.exitRequests);
-  const [tab, setTab] = React.useState("pendentes");
+  const [search, setSearch] = React.useState("");
+  const [status, setStatus] = React.useState("Pendente");
+  const [type, setType] = React.useState("Todos");
+  const [block, setBlock] = React.useState("Todos");
+  const [authorization, setAuthorization] = React.useState("Todos");
   const [rejecting, setRejecting] = React.useState(null);
-
-  const filter = {
-    pendentes: r => r.status === "Pendente",
-    historico: r => r.status !== "Pendente",
-  };
+  const filtered = requests.filter(r => {
+    const resident = residentFor(r.residentId);
+    return (
+      (supTextMatch(r.residentName, search) || supTextMatch(r.room, search) || supTextMatch(r.reason, search)) &&
+      (status === "Todos" || r.status === status) &&
+      (type === "Todos" || r.type === type) &&
+      (block === "Todos" || resident?.block === block) &&
+      (authorization === "Todos" ||
+        (authorization === "Requer autorização" && hasFamilyAuthorization(r)) ||
+        (authorization === "Sem autorização dos pais" && !hasFamilyAuthorization(r)))
+    );
+  });
 
   const approve = (id) => {
-    setRequests(rs => rs.map(r => r.id === id ? { ...r, status: "Aprovada" } : r));
+    setRequests(rs => rs.map(r => r.id === id ? { ...r, status: "Aprovada", decidedBy: "Lúcia Pacheco", decidedAt: "2026-04-29 22:10" } : r));
     onToast("Saída aprovada — residente notificado");
   };
   const reject = (id, reason) => {
@@ -187,33 +276,78 @@ const ExitApproval = ({ onToast }) => {
     setRejecting(null);
     onToast("Saída rejeitada — residente notificado");
   };
+  const resetFilters = () => {
+    setSearch("");
+    setStatus("Pendente");
+    setType("Todos");
+    setBlock("Todos");
+    setAuthorization("Todos");
+  };
 
   return (
     <>
-      <div className="section-tabs">
-        <button className={`section-tab ${tab === "pendentes" ? "active" : ""}`} onClick={() => setTab("pendentes")}>
-          Pendentes ({requests.filter(filter.pendentes).length})
-        </button>
-        <button className={`section-tab ${tab === "historico" ? "active" : ""}`} onClick={() => setTab("historico")}>Histórico</button>
-      </div>
+      <FilterPanel resultText={`${filtered.length} de ${requests.length} solicitações`} actions={<ClearFiltersButton onClick={resetFilters} />}>
+        <FilterField label="Buscar" wide>
+          <input className="search-input" placeholder="Residente, quarto ou motivo..." value={search} onChange={e => setSearch(e.target.value)} />
+        </FilterField>
+        <FilterField label="Status">
+          <select className="select" value={status} onChange={e => setStatus(e.target.value)}>
+            <option>Todos</option>
+            <option>Pendente</option>
+            <option>Aprovada</option>
+            <option>Rejeitada</option>
+            <option>Expirada</option>
+          </select>
+        </FilterField>
+        <FilterField label="Tipo de saída">
+          <select className="select" value={type} onChange={e => setType(e.target.value)}>
+            <option>Todos</option>
+            {EXIT_TYPES.map(t => <option key={t}>{t}</option>)}
+          </select>
+        </FilterField>
+        <FilterField label="Bloco">
+          <select className="select" value={block} onChange={e => setBlock(e.target.value)}>
+            <option>Todos</option>
+            {(SD.blocks || []).map(b => <option key={b.id} value={b.id}>{b.label}</option>)}
+          </select>
+        </FilterField>
+        <FilterField label="Autorização">
+          <select className="select" value={authorization} onChange={e => setAuthorization(e.target.value)}>
+            <option>Todos</option>
+            <option>Requer autorização</option>
+            <option>Sem autorização dos pais</option>
+          </select>
+        </FilterField>
+      </FilterPanel>
 
       <div className="flex flex-col gap-3">
-        {requests.filter(filter[tab]).map(r => (
+        {filtered.map(r => {
+          const rule = exitRuleFor(r.type);
+          const resident = residentFor(r.residentId);
+          return (
           <div key={r.id} className="card">
             <div className="card-body">
               <div className="flex items-center gap-4 mb-3">
                 <Avatar initials={r.residentName.split(" ").map(n => n[0]).slice(0, 2).join("")} />
                 <div style={{ flex: 1 }}>
                   <div className="font-semibold" style={{ fontSize: "var(--font-lg)" }}>{r.residentName}</div>
-                  <div className="text-muted">Quarto {r.room} · Solicitado em {r.created}</div>
+                  <div className="text-muted">Quarto {r.room} · {resident?.block || "Sem bloco"} · Solicitado em {r.created}</div>
                 </div>
-                <Badge kind={r.type === "Longa" ? "info" : "default"}>{r.type}</Badge>
+                <Badge kind={hasFamilyAuthorization(r) ? "info" : "default"}>{r.type}</Badge>
                 <StatusBadge status={r.status} />
               </div>
               <div className="grid-3 mb-3">
                 <div><div className="text-subtle" style={{ fontSize: 12, fontWeight: 600 }}>SAÍDA</div><div className="font-semibold">{r.out}</div></div>
                 <div><div className="text-subtle" style={{ fontSize: 12, fontWeight: 600 }}>RETORNO PREVISTO</div><div className="font-semibold">{r.back}</div></div>
-                <div><div className="text-subtle" style={{ fontSize: 12, fontWeight: 600 }}>RESPONSÁVEL</div><div className="font-semibold">{r.responsibleConfirmed ? <Badge kind="success">Confirmado</Badge> : <Badge kind="warning">Pendente</Badge>}</div></div>
+                <div>
+                  <div className="text-subtle" style={{ fontSize: 12, fontWeight: 600 }}>REGRA</div>
+                  <div className="font-semibold">{rule.summary}</div>
+                </div>
+              </div>
+              <div className="mb-3">
+                <div className="text-subtle" style={{ fontSize: 12, fontWeight: 600 }}>AUTORIZAÇÃO E NOTIFICAÇÃO</div>
+                <div className="text-muted mb-2">{rule.authorization}</div>
+                <ExitRuleBadges type={r.type} />
               </div>
               <div className="mb-3">
                 <div className="text-subtle" style={{ fontSize: 12, fontWeight: 600 }}>MOTIVO</div>
@@ -224,13 +358,13 @@ const ExitApproval = ({ onToast }) => {
                 <div className="flex gap-3">
                   <button className="btn btn-primary" onClick={() => approve(r.id)}><Icon name="check" /> Aprovar</button>
                   <button className="btn btn-outline" onClick={() => setRejecting(r)}><Icon name="x" /> Rejeitar</button>
-                  <button className="btn btn-ghost"><Icon name="phone" /> Contatar responsável</button>
+                  {hasFamilyAuthorization(r) && <button className="btn btn-ghost"><Icon name="phone" /> Contatar responsável</button>}
                 </div>
               )}
               {r.decidedBy && <div className="text-subtle" style={{ fontSize: 13 }}>Decidido por {r.decidedBy} em {r.decidedAt}</div>}
             </div>
           </div>
-        ))}
+        );})}
       </div>
 
       <Modal
@@ -256,19 +390,56 @@ const ExitApproval = ({ onToast }) => {
 
 const CleaningEval = ({ onToast }) => {
   const [room, setRoom] = React.useState(null);
+  const [search, setSearch] = React.useState("");
+  const [block, setBlock] = React.useState("Todos");
+  const [scoreFilter, setScoreFilter] = React.useState("Todos");
   const [scores, setScores] = React.useState({ organization: 0, hygiene: 0, beds: 0 });
   const [note, setNote] = React.useState("");
 
   const total = ((scores.organization + scores.hygiene + scores.beds) / 3).toFixed(1);
   const setScore = (key, v) => setScores(s => ({ ...s, [key]: v }));
+  const filteredRooms = SD.rooms.filter(rm =>
+    (supTextMatch(rm.number, search) || supTextMatch(rm.block, search) || supTextMatch(rm.floor, search)) &&
+    (block === "Todos" || rm.block === block) &&
+    (scoreFilter === "Todos" ||
+      (scoreFilter === "Excelente" && rm.score >= 9) ||
+      (scoreFilter === "Atenção" && rm.score >= 7 && rm.score < 9) ||
+      (scoreFilter === "Crítico" && rm.score < 7))
+  );
+  const resetFilters = () => {
+    setSearch("");
+    setBlock("Todos");
+    setScoreFilter("Todos");
+  };
 
   return (
     <>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1.5fr", gap: "var(--space-5)" }}>
         <div className="card">
           <div className="card-header"><h3 className="card-title">Selecione um quarto</h3></div>
+          <div className="card-body" style={{ paddingBottom: 0 }}>
+            <FilterPanel compact resultText={`${filteredRooms.length} de ${SD.rooms.length} quartos`} actions={<ClearFiltersButton onClick={resetFilters} />}>
+              <FilterField label="Buscar">
+                <input className="search-input" placeholder="Quarto, bloco ou andar..." value={search} onChange={e => setSearch(e.target.value)} />
+              </FilterField>
+              <FilterField label="Bloco">
+                <select className="select" value={block} onChange={e => setBlock(e.target.value)}>
+                  <option>Todos</option>
+                  {(SD.blocks || []).map(b => <option key={b.id} value={b.id}>{b.label}</option>)}
+                </select>
+              </FilterField>
+              <FilterField label="Nota">
+                <select className="select" value={scoreFilter} onChange={e => setScoreFilter(e.target.value)}>
+                  <option>Todos</option>
+                  <option>Excelente</option>
+                  <option>Atenção</option>
+                  <option>Crítico</option>
+                </select>
+              </FilterField>
+            </FilterPanel>
+          </div>
           <div style={{ maxHeight: 600, overflowY: "auto" }}>
-            {SD.rooms.map(rm => (
+            {filteredRooms.map(rm => (
               <button
                 key={rm.id}
                 onClick={() => setRoom(rm)}
@@ -345,6 +516,37 @@ const CleaningEval = ({ onToast }) => {
 // Painel de advertências: apenas notifica. Não há "registrar nova", não persiste no sistema.
 // Cada item é uma notificação que sugere ao supervisor aplicar (ou não) advertência ao aluno.
 const WarningsPanel = ({ onToast }) => {
+  const [warnings, setWarnings] = React.useState(SD.warnings);
+  const [viewing, setViewing] = React.useState(null);
+  const [search, setSearch] = React.useState("");
+  const [block, setBlock] = React.useState("Todos");
+  const [level, setLevel] = React.useState("Todas");
+  const [read, setRead] = React.useState("Todas");
+  const [supervisor, setSupervisor] = React.useState("Todos");
+  const supervisors = [...new Set(SD.warnings.map(w => w.supervisor))];
+  const filtered = warnings.filter(w => {
+    const resident = residentFor(w.residentId);
+    return (
+      (supTextMatch(w.residentName, search) || supTextMatch(w.reason, search) || supTextMatch(w.description, search)) &&
+      (block === "Todos" || resident?.block === block) &&
+      (level === "Todas" || w.level === level) &&
+      (read === "Todas" || (read === "Lidas" ? w.read : !w.read)) &&
+      (supervisor === "Todos" || w.supervisor === supervisor)
+    );
+  });
+  const openWarning = (warning) => {
+    setWarnings(items => items.map(item => item.id === warning.id ? { ...item, read: true } : item));
+    setViewing({ ...warning, read: true });
+    onToast("Advertência marcada como lida");
+  };
+  const resetFilters = () => {
+    setSearch("");
+    setBlock("Todos");
+    setLevel("Todas");
+    setRead("Todas");
+    setSupervisor("Todos");
+  };
+
   return (
     <>
       <div className="card mb-4" style={{ borderColor: "var(--amber-500)", background: "var(--amber-50)" }}>
@@ -359,31 +561,75 @@ const WarningsPanel = ({ onToast }) => {
         </div>
       </div>
 
-      <div className="toolbar">
-        <input className="search-input" placeholder="Buscar por residente..." />
-        <select className="select" style={{ width: 180 }}>
-          <option>Todos os blocos</option>
-          {(SD.blocks || []).map(b => <option key={b.id}>{b.label}</option>)}
-        </select>
-        <select className="select" style={{ width: 160 }}><option>Todas as gravidades</option><option>Leve</option><option>Média</option><option>Grave</option></select>
-      </div>
+      <FilterPanel resultText={`${filtered.length} de ${warnings.length} notificações`} actions={<ClearFiltersButton onClick={resetFilters} />}>
+        <FilterField label="Buscar" wide>
+          <input className="search-input" placeholder="Residente, motivo ou descrição..." value={search} onChange={e => setSearch(e.target.value)} />
+        </FilterField>
+        <FilterField label="Bloco">
+          <select className="select" value={block} onChange={e => setBlock(e.target.value)}>
+            <option>Todos</option>
+            {(SD.blocks || []).map(b => <option key={b.id} value={b.id}>{b.label}</option>)}
+          </select>
+        </FilterField>
+        <FilterField label="Gravidade">
+          <select className="select" value={level} onChange={e => setLevel(e.target.value)}>
+            <option>Todas</option><option>Leve</option><option>Média</option><option>Grave</option>
+          </select>
+        </FilterField>
+        <FilterField label="Leitura">
+          <select className="select" value={read} onChange={e => setRead(e.target.value)}>
+            <option>Todas</option><option>Não lidas</option><option>Lidas</option>
+          </select>
+        </FilterField>
+        <FilterField label="Supervisor">
+          <select className="select" value={supervisor} onChange={e => setSupervisor(e.target.value)}>
+            <option>Todos</option>
+            {supervisors.map(s => <option key={s}>{s}</option>)}
+          </select>
+        </FilterField>
+      </FilterPanel>
 
       <div className="card">
         <table className="table">
-          <thead><tr><th>Residente</th><th>Data</th><th>Motivo</th><th>Gravidade sugerida</th><th>Detectado por</th></tr></thead>
+          <thead><tr><th>Residente</th><th>Data</th><th>Motivo</th><th>Gravidade sugerida</th><th>Leitura</th><th>Detectado por</th><th></th></tr></thead>
           <tbody>
-            {SD.warnings.map(w => (
+            {filtered.map(w => (
               <tr key={w.id}>
                 <td className="font-semibold">{w.residentName}</td>
                 <td data-label="Data">{new Date(w.date).toLocaleDateString("pt-BR")}</td>
                 <td data-label="Motivo">{w.reason}</td>
                 <td data-label="Gravidade"><Badge kind={w.level === "Grave" ? "danger" : w.level === "Média" ? "warning" : "default"}>{w.level}</Badge></td>
+                <td data-label="Leitura">{w.read ? <Badge kind="success">Lida</Badge> : <Badge kind="danger">Nova</Badge>}</td>
                 <td data-label="Detectado por" className="text-muted">{w.supervisor}</td>
+                <td><button className="btn btn-outline btn-sm" onClick={() => openWarning(w)}><Icon name="eye" /> Visualizar</button></td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+
+      <Modal
+        open={!!viewing}
+        onClose={() => setViewing(null)}
+        title="Visualizar advertência"
+        footer={<button className="btn btn-primary" onClick={() => setViewing(null)}>Fechar</button>}
+      >
+        <div className="grid-2">
+          <div><div className="text-subtle">Residente</div><div className="font-semibold">{viewing?.residentName}</div></div>
+          <div><div className="text-subtle">Data</div><div className="font-semibold">{viewing && new Date(viewing.date).toLocaleDateString("pt-BR")}</div></div>
+          <div><div className="text-subtle">Gravidade</div><Badge kind={viewing?.level === "Grave" ? "danger" : viewing?.level === "Média" ? "warning" : "default"}>{viewing?.level}</Badge></div>
+          <div><div className="text-subtle">Detectado por</div><div className="font-semibold">{viewing?.supervisor}</div></div>
+        </div>
+        <div className="field">
+          <label className="label">Motivo</label>
+          <div>{viewing?.reason}</div>
+        </div>
+        <div className="field">
+          <label className="label">Descrição</label>
+          <div className="text-muted">{viewing?.description}</div>
+        </div>
+        <Badge kind="success">Marcada como lida</Badge>
+      </Modal>
     </>
   );
 };

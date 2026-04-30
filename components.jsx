@@ -59,6 +59,35 @@ const Badge = ({ children, kind = "default", dot }) => (
   <span className={`badge ${kind !== "default" ? "badge-" + kind : ""} ${dot ? "badge-dot" : ""}`}>{children}</span>
 );
 
+const FilterPanel = ({ title = "Filtros", resultText, children, actions, compact = false }) => (
+  <div className={`filter-panel ${compact ? "filter-panel-compact" : ""}`}>
+    <div className="filter-panel-header">
+      <div className="filter-panel-title">
+        <Icon name="filter" />
+        <span>{title}</span>
+      </div>
+      {resultText && <div className="filter-panel-count">{resultText}</div>}
+    </div>
+    <div className="filter-panel-controls">
+      <div className="filter-panel-fields">{children}</div>
+      {actions && <div className="filter-panel-actions">{actions}</div>}
+    </div>
+  </div>
+);
+
+const FilterField = ({ label, children, wide = false }) => (
+  <label className={`filter-field ${wide ? "filter-field-wide" : ""}`}>
+    <span>{label}</span>
+    {children}
+  </label>
+);
+
+const ClearFiltersButton = ({ onClick, label = "Limpar filtros" }) => (
+  <button type="button" className="btn btn-outline btn-sm filter-clear" onClick={onClick}>
+    <Icon name="refresh" /> {label}
+  </button>
+);
+
 const StatusBadge = ({ status }) => {
   const map = {
     "Pendente": "warning",
@@ -106,4 +135,4 @@ const Toast = ({ message, onDone }) => {
   return <div className="toast"><Icon name="check" /> {message}</div>;
 };
 
-Object.assign(window, { Icon, Avatar, Badge, StatusBadge, Stat, Modal, Toast });
+Object.assign(window, { Icon, Avatar, Badge, FilterPanel, FilterField, ClearFiltersButton, StatusBadge, Stat, Modal, Toast });
