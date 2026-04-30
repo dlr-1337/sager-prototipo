@@ -75,13 +75,46 @@ window.SAGER_DATA = {
     { id: 3, name: "Fernanda Aguiar Lopes", email: "fernanda.lopes@ifgoiano.edu.br", phone: "(64) 9 9733-5522", shift: "Noturno", since: "2022-02-01", active: true },
     { id: 4, name: "Carlos Eduardo Tavares", email: "carlos.tavares@ifgoiano.edu.br", phone: "(64) 9 9644-6633", shift: "Diurno", since: "2020-09-22", active: false },
   ],
+  exitTypeRules: {
+    "Curta": {
+      label: "Curta",
+      summary: "Até 3 horas",
+      authorization: "Sem autorização dos pais",
+      channels: ["WhatsApp"],
+      needsFamilyAuthorization: false,
+    },
+    "Breve": {
+      label: "Breve",
+      summary: "Mais de 3 horas, retorno no mesmo dia",
+      authorization: "Sem autorização dos pais",
+      channels: ["WhatsApp"],
+      needsFamilyAuthorization: false,
+    },
+    "Pernoite": {
+      label: "Pernoite",
+      summary: "Pode durar vários dias",
+      authorization: "Exige ligação e assinatura do documento",
+      channels: ["WhatsApp", "Ligação", "Documento"],
+      needsFamilyAuthorization: true,
+    },
+    "Ir para casa": {
+      label: "Ir para casa",
+      summary: "Aluno indo para casa dos pais",
+      authorization: "Notifica os responsáveis",
+      channels: ["WhatsApp", "Responsáveis"],
+      needsFamilyAuthorization: true,
+    },
+  },
   exitRequests: [
     { id: 101, residentId: 4, residentName: "Diego Almeida Pereira", room: "R3-104", type: "Curta", out: "2026-04-26 14:00", back: "2026-04-26 18:30", reason: "Consulta médica em Urutaí", status: "Pendente", created: "2026-04-25 19:12", responsibleConfirmed: true },
-    { id: 102, residentId: 7, residentName: "Gabriela Nunes Faria", room: "F1-204", type: "Longa", out: "2026-04-27 16:00", back: "2026-04-29 22:00", reason: "Visita à família — final de semana em Goiânia", status: "Pendente", created: "2026-04-25 20:44", responsibleConfirmed: true },
+    { id: 102, residentId: 7, residentName: "Gabriela Nunes Faria", room: "F1-204", type: "Pernoite", out: "2026-04-27 16:00", back: "2026-04-29 22:00", reason: "Visita à família — final de semana em Goiânia", status: "Pendente", created: "2026-04-25 20:44", responsibleConfirmed: true, documentSigned: false, callConfirmed: true },
     { id: 103, residentId: 1, residentName: "Ana Carolina Silva", room: "F1-201", type: "Curta", out: "2026-04-26 09:00", back: "2026-04-26 12:00", reason: "Compras pessoais — supermercado", status: "Aprovada", created: "2026-04-25 08:30", responsibleConfirmed: true, decidedBy: "Lúcia Pacheco", decidedAt: "2026-04-25 09:10" },
-    { id: 104, residentId: 8, residentName: "Henrique Souza Vieira", room: "R3-107", type: "Longa", out: "2026-04-30 17:00", back: "2026-05-03 21:00", reason: "Feriado prolongado em casa", status: "Pendente", created: "2026-04-25 21:10", responsibleConfirmed: true },
+    { id: 104, residentId: 8, residentName: "Henrique Souza Vieira", room: "R3-107", type: "Pernoite", out: "2026-04-30 17:00", back: "2026-05-03 21:00", reason: "Feriado prolongado em casa", status: "Pendente", created: "2026-04-25 21:10", responsibleConfirmed: true, documentSigned: false, callConfirmed: false },
     { id: 105, residentId: 2, residentName: "Bruno Henrique Costa", room: "R3-105", type: "Curta", out: "2026-04-24 15:00", back: "2026-04-24 19:00", reason: "Dentista", status: "Aprovada", created: "2026-04-23 10:00", responsibleConfirmed: true, decidedBy: "Roberto Mendes", decidedAt: "2026-04-23 11:32" },
     { id: 106, residentId: 5, residentName: "Eduarda Martins Sousa", room: "F1-203", type: "Curta", out: "2026-04-22 14:00", back: "2026-04-22 17:00", reason: "Reunião escolar com responsável", status: "Rejeitada", created: "2026-04-21 18:00", reasonReject: "Documento de autorização do responsável não foi anexado.", decidedBy: "Lúcia Pacheco", decidedAt: "2026-04-21 19:00" },
+    { id: 107, residentId: 13, residentName: "Marina Tavares Lopes", room: "F1-208", type: "Breve", out: "2026-04-29 19:00", back: "2026-04-29 23:00", reason: "Atendimento médico em Catalão", status: "Aprovada", created: "2026-04-28 17:20", responsibleConfirmed: true, decidedBy: "Lúcia Pacheco", decidedAt: "2026-04-28 18:02" },
+    { id: 108, residentId: 11, residentName: "Júlia Mendes Cabral", room: "F1-206", type: "Ir para casa", out: "2026-04-30 15:30", back: "2026-05-04 07:30", reason: "Ir para casa dos pais em Goiânia", status: "Pendente", created: "2026-04-29 20:10", responsibleConfirmed: false, documentSigned: false, callConfirmed: false },
+    { id: 109, residentId: 14, residentName: "Lucas Bernardes Reis", room: "R3-101", type: "Ir para casa", out: "2026-05-01 12:00", back: "2026-05-01 17:00", reason: "Saída do instituto para casa dos pais", status: "Pendente", created: "2026-04-29 21:05", responsibleConfirmed: false },
   ],
   warnings: [
     { id: 201, residentId: 4, residentName: "Diego Almeida Pereira", date: "2026-04-22", level: "Grave", reason: "Ausência não justificada na chamada noturna", description: "Residente não compareceu à chamada das 22h30 e não havia autorização de saída registrada.", read: false, supervisor: "Roberto Mendes" },
@@ -106,3 +139,6 @@ window.SAGER_DATA = {
 window.SAGER_DATA.rollCallToday = window.SAGER_DATA.residents
   .filter(r => r.minor)
   .map(r => ({ residentId: r.id, name: r.name, room: r.room, block: r.block, status: null }));
+
+window.SAGER_EXIT_TYPES = Object.keys(window.SAGER_DATA.exitTypeRules);
+window.SAGER_EXIT_RULES = window.SAGER_DATA.exitTypeRules;
