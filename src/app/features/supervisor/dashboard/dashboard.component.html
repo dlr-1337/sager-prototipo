@@ -1,0 +1,50 @@
+<app-loading-state *ngIf="loading" message="Carregando painel do supervisor..." />
+
+<app-error-state *ngIf="!loading && error" [message]="error" (retry)="loadDashboard()" />
+
+<ng-container *ngIf="!loading && !error">
+  <div class="stats-grid">
+    <app-stat-card
+      label="Chamada noturna"
+      [value]="checkedIn + '/' + minorsToday"
+      [trend]="minorsToday - checkedIn + ' pendentes'"
+      trendDir="down"
+    />
+    <app-stat-card label="Saidas a aprovar" [value]="pendingExits" trend="Dados vindos da API" />
+    <app-stat-card label="Avaliacoes de limpeza" [value]="cleaningEvaluations" trend="Historico retornado pelo backend" />
+  </div>
+
+  <div class="dashboard-grid">
+    <div class="card">
+      <div class="card-header"><h3 class="card-title">Proximas tarefas</h3></div>
+      <div class="card-body flex flex-col gap-3">
+        <button class="btn btn-primary btn-block btn-lg" type="button" (click)="go('/supervisor/chamada')">
+          <app-icon name="moon" /> Iniciar chamada noturna
+        </button>
+        <button class="btn btn-outline btn-block" type="button" (click)="go('/supervisor/saidas')">
+          <app-icon name="door" /> Aprovar saidas ({{ pendingExits }})
+        </button>
+        <button class="btn btn-outline btn-block" type="button" (click)="go('/supervisor/limpeza')">
+          <app-icon name="sparkles" /> Avaliar limpeza
+        </button>
+        <button class="btn btn-outline btn-block" type="button" (click)="go('/supervisor/advertencias')">
+          <app-icon name="warning" /> Ver advertencias
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Status da API</h3>
+        <app-badge kind="success">Conectado</app-badge>
+      </div>
+      <div class="card-body">
+        <app-empty-state
+          *ngIf="minorsToday === 0 && pendingExits === 0 && cleaningEvaluations === 0"
+          title="Nenhuma tarefa retornada ainda"
+          message="Quando o backend enviar chamadas, saidas ou avaliacoes, este painel exibira os resumos."
+        />
+      </div>
+    </div>
+  </div>
+</ng-container>

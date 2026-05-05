@@ -1,0 +1,75 @@
+<app-loading-state *ngIf="loading" message="Carregando avisos e advertencias..." />
+
+<app-error-state *ngIf="!loading && error" [message]="error" (retry)="loadPage()" />
+
+<ng-container *ngIf="!loading && !error">
+  <div class="section-tabs">
+    <button class="section-tab" type="button" [class.active]="tab === 'avisos'" (click)="tab = 'avisos'">Avisos ({{ notices.length }})</button>
+    <button class="section-tab" type="button" [class.active]="tab === 'advertencias'" (click)="tab = 'advertencias'">Advertencias ({{ warnings.length }})</button>
+  </div>
+
+  <form [formGroup]="filters">
+    <app-filter-panel [compact]="true" [resultText]="resultText">
+      <app-filter-field label="Buscar">
+        <input class="search-input" formControlName="search" placeholder="Titulo, texto ou motivo..." />
+      </app-filter-field>
+      <ng-container *ngIf="tab === 'avisos'; else warningFilters">
+        <app-filter-field label="Categoria">
+          <select class="select" formControlName="category">
+            <option>Todas</option>
+            <option *ngFor="let category of categories">{{ category }}</option>
+          </select>
+        </app-filter-field>
+      </ng-container>
+      <ng-template #warningFilters>
+        <app-filter-field label="Gravidade">
+          <select class="select" formControlName="level">
+            <option>Todas</option><option>Leve</option><option>Media</option><option>Grave</option>
+          </select>
+        </app-filter-field>
+        <app-filter-field label="Leitura">
+          <select class="select" formControlName="read">
+            <option>Todas</option><option>Nao lidas</option><option>Lidas</option>
+          </select>
+        </app-filter-field>
+      </ng-template>
+      <button filter-actions type="button" class="btn btn-outline btn-sm filter-clear" (click)="resetFilters()">
+        <app-icon name="refresh" /> Limpar filtros
+      </button>
+    </app-filter-panel>
+  </form>
+
+  <ng-container *ngIf="tab === 'avisos'">
+    <app-empty-state
+      *ngIf="notices.length === 0"
+      title="Nenhum aviso publicado"
+      message="Avisos retornados pelo backend aparecerao aqui."
+    />
+    <div *ngFor="let notice of filteredNotices" class="phone-card">
+      <div class="flex justify-between items-center mb-2">
+        <app-badge kind="info">{{ notice.category }}</app-badge>
+        <span class="text-subtle date-text">{{ notice.date | dateOnly }}</span>
+      </div>
+      <div class="font-semibold mb-2">{{ notice.title }}</div>
+      <div class="phone-text">{{ notice.body }}</div>
+    </div>
+  </ng-container>
+
+  <ng-container *ngIf="tab === 'advertencias'">
+    <app-empty-state
+      *ngIf="warnings.length === 0"
+      title="Nenhuma advertencia"
+      message="Advertencias retornadas pelo backend aparecerao aqui."
+    />
+    <div *ngFor="let warning of filteredWarnings" class="phone-card">
+      <div class="flex justify-between items-center mb-2">
+        <app-badge [kind]="levelKind(warning.level)">{{ warning.level }}</app-badge>
+        <span class="text-subtle date-text">{{ warning.date | dateOnly }}</span>
+      </div>
+      <div class="font-semibold mb-1">{{ warning.reason }}</div>
+      <div class="phone-text text-muted">{{ warning.description }}</div>
+      <div class="text-subtle mt-3 date-text">Registrado por {{ warning.supervisor }}</div>
+      <button *ngIf="!warning.read" class="btn btn-outline btn-sm mt-3" type="button" (click)="markRead(warning)">Marcar como lida</button>
+    </div>
+  </ng-container>
+</ng-container>

@@ -1,0 +1,112 @@
+<app-loading-state *ngIf="loading" message="Carregando residentes..." />
+
+<app-error-state *ngIf="!loading && error" [message]="error" (retry)="loadPage()" />
+
+<ng-container *ngIf="!loading && !error">
+  <form [formGroup]="filters">
+    <div class="page-actions">
+      <button class="btn btn-primary" type="button" (click)="openResident()"><app-icon name="plus" /> Novo residente</button>
+    </div>
+
+    <app-filter-panel [resultText]="filteredResidents.length + ' de ' + residents.length + ' residentes'">
+      <app-filter-field label="Buscar" [wide]="true">
+        <input class="search-input" formControlName="search" placeholder="Nome, quarto ou e-mail..." />
+      </app-filter-field>
+      <app-filter-field label="Bloco">
+        <select class="select" formControlName="block">
+          <option>Todos</option>
+          <option *ngFor="let block of blocks" [value]="block.id">{{ block.label }}</option>
+        </select>
+      </app-filter-field>
+      <app-filter-field label="Curso">
+        <select class="select" formControlName="course">
+          <option>Todos</option>
+          <option *ngFor="let course of courses">{{ course }}</option>
+        </select>
+      </app-filter-field>
+      <app-filter-field label="Status">
+        <select class="select" formControlName="status">
+          <option>Todos</option>
+          <option *ngFor="let status of statuses">{{ status }}</option>
+        </select>
+      </app-filter-field>
+      <app-filter-field label="Faixa etária">
+        <select class="select" formControlName="ageGroup">
+          <option>Todos</option>
+          <option>Menores</option>
+          <option>Maiores</option>
+        </select>
+      </app-filter-field>
+      <button filter-actions type="button" class="btn btn-outline btn-sm filter-clear" (click)="resetFilters()">
+        <app-icon name="refresh" /> Limpar filtros
+      </button>
+    </app-filter-panel>
+  </form>
+
+  <app-empty-state
+    *ngIf="residents.length === 0"
+    title="Nenhum residente cadastrado ainda"
+    message="Quando o backend retornar residentes, eles aparecerão nesta lista."
+  />
+
+  <div class="card" *ngIf="residents.length > 0">
+    <table class="table">
+      <thead>
+        <tr><th>Residente</th><th>Quarto</th><th>Curso</th><th>Idade</th><th>Status</th><th></th></tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let resident of filteredResidents">
+          <td>
+            <div class="flex items-center gap-3">
+              <app-avatar [initials]="resident.photo || '--'" />
+              <div>
+                <div class="font-semibold">{{ resident.name }}</div>
+                <div class="text-subtle table-subtext">{{ resident.email }}</div>
+              </div>
+            </div>
+          </td>
+          <td data-label="Quarto">{{ resident.room || '--' }}</td>
+          <td data-label="Curso">{{ resident.course || '--' }} · {{ resident.year || '--' }}</td>
+          <td data-label="Idade">
+            <div class="flex items-center gap-2">
+              <span class="font-semibold">{{ resident.age }}</span>
+              <app-badge [kind]="resident.minor ? 'warning' : 'default'">{{ resident.minor ? 'Menor de idade' : 'Maior de idade' }}</app-badge>
+            </div>
+          </td>
+          <td data-label="Status"><app-status-badge [status]="resident.status" /></td>
+          <td>
+            <button class="btn btn-ghost btn-sm" type="button" (click)="openResident(resident)"><app-icon name="edit" /></button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</ng-container>
+
+<app-modal [open]="residentModalOpen" [title]="residentModalTitle" [maxWidth]="680" (close)="residentModalOpen = false">
+  <form [formGroup]="residentForm" class="grid-2">
+    <div class="field"><label class="label">Nome completo</label><input class="input" formControlName="name" placeholder="Ex.: Maria Silva" /></div>
+    <div class="field"><label class="label">Idade</label><input class="input" type="number" formControlName="age" /></div>
+    <div class="field"><label class="label">Quarto</label>
+      <select class="select" formControlName="room" [disabled]="rooms.length === 0">
+        <option value="" *ngIf="rooms.length === 0">Nenhum quarto disponível</option>
+        <option *ngFor="let room of rooms">{{ room.number }}</option>
+      </select>
+    </div>
+    <div class="field"><label class="label">Curso</label><input class="input" formControlName="course" /></div>
+    <div class="field"><label class="label">Ano</label><input class="input" formControlName="year" /></div>
+    <div class="field"><label class="label">E-mail</label><input class="input" type="email" formControlName="email" /></div>
+    <div class="field"><label class="label">Telefone</label><input class="input" formControlName="phone" /></div>
+    <div class="field"><label class="label">Responsável (se menor)</label><input class="input" formControlName="responsible" /></div>
+    <div class="field filter-field-wide">
+      <label class="label">Informações médicas</label>
+      <textarea class="textarea" formControlName="medical" placeholder="Alergias, medicamentos, observações..."></textarea>
+      <span class="help">Dado sensível — tratado conforme LGPD.</span>
+    </div>
+  </form>
+  <div modal-footer class="modal-actions">
+    <button class="btn btn-outline" type="button" (click)="residentModalOpen = false">Cancelar</button>
+    <button class="btn btn-primary" type="button" (click)="saveResident()" [disabled]="saving">{{ saving ? 'Salvando...' : 'Salvar' }}</button>
+  </div>
+</app-modal>
+

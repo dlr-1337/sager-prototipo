@@ -1,9 +1,9 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { filter, map } from 'rxjs';
+import { catchError, filter, map, of } from 'rxjs';
+import { ExitRequestsService } from '../core/services/api/exit-requests.service';
 import { AuthService } from '../core/services/auth.service';
-import { SagerDataService } from '../core/services/sager-data.service';
 import { AvatarComponent, IconComponent } from '../shared/ui/ui-components';
 import { initialsFromName } from '../shared/utils/text';
 
@@ -19,17 +19,17 @@ const GESTOR_NAV: NavItem[] = [
   { label: 'Residentes', icon: 'users', path: '/gestor/residentes' },
   { label: 'Supervisores', icon: 'user', path: '/gestor/supervisores' },
   { label: 'Quartos', icon: 'bed', path: '/gestor/quartos' },
-  { label: 'Relatórios', icon: 'chart', path: '/gestor/relatorios' },
+  { label: 'Relatorios', icon: 'chart', path: '/gestor/relatorios' },
 ];
 
 const SUPERVISOR_NAV: NavItem[] = [
-  { label: 'Início', icon: 'home', path: '/supervisor' },
+  { label: 'Inicio', icon: 'home', path: '/supervisor' },
   { label: 'Chamada noturna', icon: 'moon', path: '/supervisor/chamada' },
-  { label: 'Saídas', icon: 'door', path: '/supervisor/saidas', pendingBadge: true },
+  { label: 'Saidas', icon: 'door', path: '/supervisor/saidas', pendingBadge: true },
   { label: 'Limpeza', icon: 'sparkles', path: '/supervisor/limpeza' },
-  { label: 'Notificar advertência', icon: 'warning', path: '/supervisor/advertencias' },
+  { label: 'Notificar advertencia', icon: 'warning', path: '/supervisor/advertencias' },
   { label: 'Residentes', icon: 'users', path: '/supervisor/residentes' },
-  { label: 'Relatórios', icon: 'chart', path: '/supervisor/relatorios' },
+  { label: 'Relatorios', icon: 'chart', path: '/supervisor/relatorios' },
 ];
 
 @Component({
@@ -43,7 +43,7 @@ const SUPERVISOR_NAV: NavItem[] = [
           <div class="logo-mark">SG</div>
           <div class="logo-text">
             <div class="logo-name">SAGER</div>
-            <div class="logo-sub">IF Goiano · Urutaí</div>
+            <div class="logo-sub">IF Goiano - Urutai</div>
           </div>
         </div>
 
@@ -66,7 +66,7 @@ const SUPERVISOR_NAV: NavItem[] = [
           <app-avatar [initials]="initials(user.name)" />
           <div class="user-info">
             <div class="user-name">{{ user.name }}</div>
-            <div class="user-role">{{ user.role === 'gestor' ? 'Gestor · AE' : 'Supervisor · Diurno' }}</div>
+            <div class="user-role">{{ user.role === 'gestor' ? 'Gestor - AE' : 'Supervisor' }}</div>
           </div>
           <button class="btn btn-ghost btn-sm" type="button" (click)="logout()" title="Sair">
             <app-icon name="logout" />
@@ -95,14 +95,17 @@ const SUPERVISOR_NAV: NavItem[] = [
 })
 export class MainLayoutComponent implements OnInit {
   readonly auth = inject(AuthService);
-  private readonly data = inject(SagerDataService);
+  private readonly exitRequestsService = inject(ExitRequestsService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
   readonly sidebarOpen = signal(false);
   readonly title = signal('');
   readonly subtitle = signal('');
-  readonly pendingExits$ = this.data.getExitRequests().pipe(map((items) => items.filter((item) => item.status === 'Pendente').length));
+  readonly pendingExits$ = this.exitRequestsService.list().pipe(
+    map((items) => items.filter((item) => item.status === 'Pendente').length),
+    catchError(() => of(0)),
+  );
 
   navItems: NavItem[] = GESTOR_NAV;
   basePath = '/gestor';
@@ -140,4 +143,3 @@ export class MainLayoutComponent implements OnInit {
     this.subtitle.set(activeRoute.snapshot.data['subtitle'] ?? '');
   }
 }
-

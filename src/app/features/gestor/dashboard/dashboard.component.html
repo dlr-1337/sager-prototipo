@@ -1,0 +1,31 @@
+<app-loading-state *ngIf="loading" message="Carregando indicadores do gestor..." />
+
+<app-error-state *ngIf="!loading && error" [message]="error" (retry)="loadDashboard()" />
+
+<ng-container *ngIf="!loading && !error">
+  <div class="stats-grid">
+    <app-stat-card label="Residentes ativos" [value]="totalResidents" [trend]="minorCount + ' menores de idade'" />
+    <app-stat-card label="Quartos cadastrados" [value]="totalRooms" trend="Dados vindos da API" />
+    <app-stat-card label="Saídas pendentes" [value]="pendingExits" trend="Requer aprovação" trendDir="down" />
+    <app-stat-card label="Média de organização" [value]="avgScore" trend="Calculada quando houver residentes" />
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h3 class="card-title">Atalhos</h3></div>
+    <div class="card-body shortcut-grid">
+      <button class="btn btn-outline btn-block" type="button" (click)="go('/gestor/residentes')">
+        <app-icon name="users" /> Gerenciar residentes
+      </button>
+      <button class="btn btn-outline btn-block" type="button" (click)="go('/gestor/supervisores')">
+        <app-icon name="user" /> Gerenciar supervisores
+      </button>
+      <button class="btn btn-outline btn-block" type="button" (click)="go('/gestor/quartos')">
+        <app-icon name="bed" /> Gerenciar quartos
+      </button>
+      <button class="btn btn-outline btn-block" type="button" (click)="go('/gestor/relatorios')">
+        <app-icon name="chart" /> Gerar relatórios
+      </button>
+    </div>
+  </div>
+</ng-container>
+

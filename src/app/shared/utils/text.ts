@@ -15,12 +15,3 @@ export function initialsFromName(name: string): string {
     .join('')
     .toUpperCase();
 }
-
-export function parseDemoDate(value: string): Date {
-  return new Date(String(value || '').replace(' ', 'T'));
-}
-
-export function todayIsoDate(): string {
-  return new Date().toISOString().slice(0, 10);
-}
-

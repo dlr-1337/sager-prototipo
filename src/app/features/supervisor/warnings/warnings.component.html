@@ -1,0 +1,88 @@
+<app-loading-state *ngIf="loading" message="Carregando advertencias..." />
+
+<app-error-state *ngIf="!loading && error" [message]="error" (retry)="loadPage()" />
+
+<ng-container *ngIf="!loading && !error">
+  <div class="card mb-4 warning-info">
+    <div class="card-body flex gap-3 items-start">
+      <div class="notif-icon warning"><app-icon name="info" /></div>
+      <div>
+        <div class="font-semibold">Notificacoes de advertencia</div>
+        <div class="warning-info-text">
+          Esta tela exibe ocorrencias retornadas pelo backend. O supervisor decide presencialmente se uma advertencia deve ser aplicada.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <form [formGroup]="filters">
+    <app-filter-panel [resultText]="filteredWarnings.length + ' de ' + warnings.length + ' notificacoes'">
+      <app-filter-field label="Buscar" [wide]="true">
+        <input class="search-input" formControlName="search" placeholder="Residente, motivo ou descricao..." />
+      </app-filter-field>
+      <app-filter-field label="Bloco">
+        <select class="select" formControlName="block">
+          <option>Todos</option>
+          <option *ngFor="let block of blocks" [value]="block.id">{{ block.label }}</option>
+        </select>
+      </app-filter-field>
+      <app-filter-field label="Gravidade">
+        <select class="select" formControlName="level">
+          <option>Todas</option><option>Leve</option><option>Media</option><option>Grave</option>
+        </select>
+      </app-filter-field>
+      <app-filter-field label="Leitura">
+        <select class="select" formControlName="read">
+          <option>Todas</option><option>Nao lidas</option><option>Lidas</option>
+        </select>
+      </app-filter-field>
+      <app-filter-field label="Supervisor">
+        <select class="select" formControlName="supervisor">
+          <option>Todos</option>
+          <option *ngFor="let supervisor of supervisors">{{ supervisor }}</option>
+        </select>
+      </app-filter-field>
+      <button filter-actions type="button" class="btn btn-outline btn-sm filter-clear" (click)="resetFilters()">
+        <app-icon name="refresh" /> Limpar filtros
+      </button>
+    </app-filter-panel>
+  </form>
+
+  <app-empty-state
+    *ngIf="warnings.length === 0"
+    title="Nenhuma advertencia retornada"
+    message="Quando o backend retornar notificacoes, elas aparecerao nesta tabela."
+  />
+
+  <div class="card" *ngIf="warnings.length > 0">
+    <table class="table">
+      <thead><tr><th>Residente</th><th>Data</th><th>Motivo</th><th>Gravidade sugerida</th><th>Leitura</th><th>Detectado por</th><th></th></tr></thead>
+      <tbody>
+        <tr *ngFor="let warning of filteredWarnings">
+          <td class="font-semibold">{{ warning.residentName }}</td>
+          <td data-label="Data">{{ warning.date | dateOnly }}</td>
+          <td data-label="Motivo">{{ warning.reason }}</td>
+          <td data-label="Gravidade"><app-badge [kind]="levelKind(warning.level)">{{ warning.level }}</app-badge></td>
+          <td data-label="Leitura"><app-badge [kind]="warning.read ? 'success' : 'danger'">{{ warning.read ? 'Lida' : 'Nova' }}</app-badge></td>
+          <td data-label="Detectado por" class="text-muted">{{ warning.supervisor }}</td>
+          <td><button class="btn btn-outline btn-sm" type="button" (click)="openWarning(warning)"><app-icon name="eye" /> Visualizar</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</ng-container>
+
+<app-modal [open]="!!viewing" title="Visualizar advertencia" (close)="viewing = null">
+  <div class="grid-2">
+    <div><div class="text-subtle">Residente</div><div class="font-semibold">{{ viewing?.residentName }}</div></div>
+    <div><div class="text-subtle">Data</div><div class="font-semibold">{{ viewing?.date | dateOnly }}</div></div>
+    <div><div class="text-subtle">Gravidade</div><app-badge [kind]="levelKind(viewing?.level || 'Leve')">{{ viewing?.level }}</app-badge></div>
+    <div><div class="text-subtle">Detectado por</div><div class="font-semibold">{{ viewing?.supervisor }}</div></div>
+  </div>
+  <div class="field"><label class="label">Motivo</label><div>{{ viewing?.reason }}</div></div>
+  <div class="field"><label class="label">Descricao</label><div class="text-muted">{{ viewing?.description }}</div></div>
+  <app-badge kind="success">Marcada como lida</app-badge>
+  <div modal-footer class="modal-actions">
+    <button class="btn btn-primary" type="button" (click)="viewing = null">Fechar</button>
+  </div>
+</app-modal>

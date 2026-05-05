@@ -1,41 +1,55 @@
-import { Injectable, computed, signal } from '@angular/core';
-import type { AuthUser, DemoAccount, UserRole } from '../models/sager.models';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable, tap } from 'rxjs';
+import { environment } from '../../../environments/environment';
+import type { AuthUser, LoginRequest, LoginResponse, UserRole } from '../models';
 
-const DEMO_ACCOUNTS: DemoAccount[] = [
-  { email: 'ana.coordenadora@ifgoiano.edu.br', name: 'Ana Coordenadora', role: 'gestor' },
-  { email: 'lucia.pacheco@ifgoiano.edu.br', name: 'Lúcia Pacheco', role: 'supervisor' },
-  { email: 'ana.silva@estudante.ifgoiano.edu.br', name: 'Ana Silva', role: 'residente' },
-];
+const TOKEN_KEY = 'sager.auth.token';
+const USER_KEY = 'sager.auth.user';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private readonly currentUserState = signal<AuthUser | null>(null);
+  private readonly http = inject(HttpClient);
+  private readonly currentUserState = signal<AuthUser | null>(this.readStoredUser());
 
   readonly currentUser = this.currentUserState.asReadonly();
-  readonly isLoggedIn = computed(() => this.currentUserState() !== null);
-  readonly demoAccounts = DEMO_ACCOUNTS;
+  readonly isLoggedIn = computed(() => this.currentUserState() !== null && !!this.token);
 
-  login(email: string, password: string): { ok: true; user: AuthUser } | { ok: false; message: string } {
-    if (!email || !password) {
-      return { ok: false, message: 'Preencha e-mail e senha para continuar.' };
-    }
+  get token(): string | null {
+    return localStorage.getItem(TOKEN_KEY);
+  }
 
-    const account = DEMO_ACCOUNTS.find((item) => item.email === email.trim().toLowerCase());
-    if (!account) {
-      return { ok: false, message: 'E-mail não cadastrado no sistema.' };
-    }
-
-    const user: AuthUser = { ...account };
-    this.currentUserState.set(user);
-    return { ok: true, user };
+  login(credentials: LoginRequest): Observable<LoginResponse> {
+    return this.http.post<LoginResponse>(`${environment.apiBaseUrl}/auth/login`, credentials).pipe(
+      tap((response) => {
+        localStorage.setItem(TOKEN_KEY, response.token);
+        localStorage.setItem(USER_KEY, JSON.stringify(response.user));
+        this.currentUserState.set(response.user);
+      }),
+    );
   }
 
   logout(): void {
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(USER_KEY);
     this.currentUserState.set(null);
   }
 
   hasRole(role: UserRole): boolean {
-    return this.currentUserState()?.role === role;
+    return this.currentUserState()?.role === role && !!this.token;
+  }
+
+  private readStoredUser(): AuthUser | null {
+    const raw = localStorage.getItem(USER_KEY);
+    if (!raw) return null;
+
+    try {
+      return JSON.parse(raw) as AuthUser;
+    } catch {
+      localStorage.removeItem(USER_KEY);
+      localStorage.removeItem(TOKEN_KEY);
+      return null;
+    }
   }
 }
 

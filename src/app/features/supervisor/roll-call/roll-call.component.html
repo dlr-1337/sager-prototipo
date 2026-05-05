@@ -1,0 +1,92 @@
+<app-loading-state *ngIf="loading" message="Carregando chamada noturna..." />
+
+<app-error-state *ngIf="!loading && error" [message]="error" (retry)="loadPage()" />
+
+<ng-container *ngIf="!loading && !error">
+  <div class="card mb-4">
+    <div class="card-body rollcall-summary">
+      <div>
+        <div class="font-bold summary-title">Chamada noturna</div>
+        <div class="text-muted">Apenas residentes menores de idade retornados pelo backend.</div>
+      </div>
+      <div class="flex items-center gap-3 wrap">
+        <div class="text-muted">
+          {{ filled }} de {{ total }} marcados · {{ authorizedAbsences }} autorizadas · {{ unauthorizedAbsences }} sem autorizacao
+        </div>
+        <button class="btn btn-primary btn-lg" type="button" (click)="confirmRollCall()" [disabled]="saving">
+          <app-icon name="check" /> {{ saving ? 'Salvando...' : 'Confirmar chamada' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <form [formGroup]="filters">
+    <app-filter-panel [resultText]="visibleRollCall.length + ' de ' + total + ' residentes'">
+      <app-filter-field label="Buscar" [wide]="true">
+        <input class="search-input" formControlName="search" placeholder="Residente ou quarto..." />
+      </app-filter-field>
+      <app-filter-field label="Bloco">
+        <select class="select" formControlName="block">
+          <option>Todos</option>
+          <option *ngFor="let block of blocks" [value]="block.id">{{ block.label }}</option>
+        </select>
+      </app-filter-field>
+      <app-filter-field label="Situacao">
+        <select class="select" formControlName="status">
+          <option>Todos</option>
+          <option>Pendentes</option>
+          <option>Presentes</option>
+          <option>Ausentes autorizados</option>
+          <option>Ausentes sem autorizacao</option>
+        </select>
+      </app-filter-field>
+      <button filter-actions type="button" class="btn btn-outline btn-sm filter-clear" (click)="resetFilters()">
+        <app-icon name="refresh" /> Limpar filtros
+      </button>
+    </app-filter-panel>
+  </form>
+
+  <app-empty-state
+    *ngIf="rollCall.length === 0"
+    title="Nenhum residente para chamada"
+    message="Quando o backend retornar residentes menores de idade, eles aparecerao aqui."
+  />
+
+  <div *ngFor="let group of byBlock" class="card mb-4 block-group">
+    <button type="button" class="block-header" (click)="toggleBlock(group.block.id)">
+      <div class="block-header-left">
+        <div class="block-badge" [class.fem]="group.block.gender === 'Feminino'" [class.masc]="group.block.gender !== 'Feminino'">{{ group.block.name }}</div>
+        <div>
+          <div class="font-bold summary-title">{{ group.block.label }}</div>
+          <div class="text-subtle table-subtext">{{ group.residents.length }} residentes para chamada</div>
+        </div>
+      </div>
+      <div class="block-header-right">
+        <span class="block-stat block-stat-pres" title="Presentes">{{ blockStats(group.residents).presente }}</span>
+        <span class="block-stat block-stat-just" title="Ausentes com saida aprovada">{{ blockStats(group.residents).autorizado }}</span>
+        <span class="block-stat block-stat-aus" title="Ausentes">{{ blockStats(group.residents).ausente }}</span>
+        <span class="block-stat block-stat-pend" title="Pendentes">{{ blockStats(group.residents).pend }}</span>
+        <app-icon name="chevronRight" [className]="isBlockOpen(group.block.id) ? 'ico rotate-90' : 'ico'" />
+      </div>
+    </button>
+    <div class="block-body" *ngIf="isBlockOpen(group.block.id)">
+      <div *ngFor="let entry of group.residents" class="rollcall-row">
+        <app-avatar [initials]="initials(entry.name)" />
+        <div class="rollcall-info">
+          <div class="font-semibold truncate">{{ entry.name }}</div>
+          <div class="text-subtle table-subtext">Quarto {{ entry.room || '--' }}</div>
+          <div class="mt-2" *ngIf="statusFor(entry.residentId) === 'ausente' && approvedExit(entry.residentId) as exit">
+            <app-badge kind="success">Saida aprovada: {{ exit.type }}</app-badge>
+          </div>
+          <div class="mt-2" *ngIf="statusFor(entry.residentId) === 'ausente' && !approvedExit(entry.residentId)">
+            <app-badge kind="danger">Sem autorizacao previa</app-badge>
+          </div>
+        </div>
+        <div class="rollcall-actions">
+          <button type="button" class="presence-btn present" [class.active]="statusFor(entry.residentId) === 'presente'" (click)="setStatus(entry.residentId, 'presente')">Presente</button>
+          <button type="button" class="presence-btn absent" [class.active]="statusFor(entry.residentId) === 'ausente'" (click)="setStatus(entry.residentId, 'ausente')">Ausente</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-container>

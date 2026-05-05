@@ -1,0 +1,81 @@
+<app-loading-state *ngIf="loading" message="Carregando supervisores..." />
+
+<app-error-state *ngIf="!loading && error" [message]="error" (retry)="loadSupervisors()" />
+
+<ng-container *ngIf="!loading && !error">
+  <form [formGroup]="filters">
+    <div class="page-actions">
+      <button class="btn btn-primary" type="button" (click)="openSupervisor()"><app-icon name="plus" /> Novo supervisor</button>
+    </div>
+
+    <app-filter-panel [resultText]="filteredSupervisors.length + ' de ' + supervisors.length + ' supervisores'">
+      <app-filter-field label="Buscar" [wide]="true">
+        <input class="search-input" formControlName="search" placeholder="Nome, e-mail ou telefone..." />
+      </app-filter-field>
+      <app-filter-field label="Turno">
+        <select class="select" formControlName="shift">
+          <option>Todos</option><option>Diurno</option><option>Noturno</option><option>Integral</option>
+        </select>
+      </app-filter-field>
+      <app-filter-field label="Status">
+        <select class="select" formControlName="status">
+          <option>Todos</option><option>Ativo</option><option>Inativo</option>
+        </select>
+      </app-filter-field>
+      <button filter-actions type="button" class="btn btn-outline btn-sm filter-clear" (click)="resetFilters()">
+        <app-icon name="refresh" /> Limpar filtros
+      </button>
+    </app-filter-panel>
+  </form>
+
+  <app-empty-state
+    *ngIf="supervisors.length === 0"
+    title="Nenhum supervisor cadastrado ainda"
+    message="Quando o backend retornar supervisores, eles aparecerão aqui."
+  />
+
+  <div class="card" *ngIf="supervisors.length > 0">
+    <table class="table">
+      <thead><tr><th>Nome</th><th>E-mail</th><th>Telefone</th><th>Turno</th><th>Desde</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        <tr *ngFor="let supervisor of filteredSupervisors">
+          <td>
+            <div class="flex items-center gap-3">
+              <app-avatar [initials]="initials(supervisor.name)" color="var(--blue-50)" textColor="var(--blue-600)" />
+              <span class="font-semibold">{{ supervisor.name }}</span>
+            </div>
+          </td>
+          <td data-label="E-mail" class="text-muted">{{ supervisor.email }}</td>
+          <td data-label="Telefone">{{ supervisor.phone }}</td>
+          <td data-label="Turno"><app-badge [kind]="supervisor.shift === 'Noturno' ? 'info' : 'default'">{{ supervisor.shift }}</app-badge></td>
+          <td data-label="Desde">{{ supervisor.since | dateOnly }}</td>
+          <td data-label="Status">
+            <app-badge *ngIf="supervisor.active; else inactive" kind="success" [dot]="true">Ativo</app-badge>
+            <ng-template #inactive><app-badge>Inativo</app-badge></ng-template>
+          </td>
+          <td>
+            <div class="flex gap-2">
+              <button class="btn btn-ghost btn-sm" type="button" (click)="openSupervisor(supervisor)"><app-icon name="edit" /></button>
+              <button class="btn btn-ghost btn-sm" type="button" (click)="removeSupervisor(supervisor)"><app-icon name="trash" /></button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</ng-container>
+
+<app-modal [open]="supervisorModalOpen" [title]="supervisorModalTitle" (close)="supervisorModalOpen = false">
+  <form [formGroup]="supervisorForm" class="grid-2">
+    <div class="field"><label class="label">Nome completo</label><input class="input" formControlName="name" /></div>
+    <div class="field"><label class="label">E-mail institucional</label><input class="input" type="email" formControlName="email" /></div>
+    <div class="field"><label class="label">Telefone</label><input class="input" formControlName="phone" /></div>
+    <div class="field"><label class="label">Turno</label><select class="select" formControlName="shift"><option>Diurno</option><option>Noturno</option><option>Integral</option></select></div>
+    <div class="field"><label class="label">Status</label><select class="select" formControlName="status"><option>Ativo</option><option>Inativo</option></select></div>
+  </form>
+  <div modal-footer class="modal-actions">
+    <button class="btn btn-outline" type="button" (click)="supervisorModalOpen = false">Cancelar</button>
+    <button class="btn btn-primary" type="button" (click)="saveSupervisor()" [disabled]="saving">{{ saving ? 'Salvando...' : 'Salvar' }}</button>
+  </div>
+</app-modal>
+

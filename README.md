@@ -1,8 +1,8 @@
-# SAGER Protótipo Angular
+# SAGER Prototipo Angular
 
-Frontend Angular do SAGER, Sistema de Apoio à Gestão de Residentes para o IF Goiano - Campus Urutaí.
+Frontend Angular do SAGER, Sistema de Apoio a Gestao de Residentes para o IF Goiano - Campus Urutai.
 
-## Como rodar
+## Como Rodar
 
 ```powershell
 npm install
@@ -15,32 +15,46 @@ Depois acesse:
 http://localhost:4200
 ```
 
-## Contas de demonstração
+## Backend
 
-Use qualquer senha.
+O frontend nao possui dados fixos nem contas preconfiguradas. Todas as telas usam contratos HTTP preparados para uma API em `/api`.
 
-| Perfil | E-mail |
-| --- | --- |
-| Gestor | `ana.coordenadora@ifgoiano.edu.br` |
-| Supervisor | `lucia.pacheco@ifgoiano.edu.br` |
-| Residente | `ana.silva@estudante.ifgoiano.edu.br` |
+Login esperado:
+
+```http
+POST /api/auth/login
+```
+
+Resposta esperada:
+
+```json
+{
+  "token": "jwt-ou-token-equivalente",
+  "user": {
+    "id": 1,
+    "name": "Nome",
+    "email": "nome@ifgoiano.edu.br",
+    "role": "gestor"
+  }
+}
+```
+
+O token e armazenado no `localStorage` e enviado como `Authorization: Bearer <token>` pelo interceptor.
 
 ## Estrutura
 
-- `src/app/core/models`: contratos TypeScript do domínio.
-- `src/app/core/data`: dados mockados tipados enquanto o backend não existe.
-- `src/app/core/services`: autenticação demo, dados do SAGER, tema e toast.
-- `src/app/shared`: componentes visuais e utilitários reutilizáveis.
-- `src/app/layout`: shells de navegação administrativo e residente.
-- `src/app/features`: telas por perfil.
+- `src/app/core/models`: contratos TypeScript separados por dominio.
+- `src/app/core/services/api`: servicos HTTP por dominio, apontando para `/api`.
+- `src/app/core/guards`: protecao de rotas por perfil.
+- `src/app/core/interceptors`: interceptor de autenticacao.
+- `src/app/shared/ui`: componentes visuais reutilizaveis.
+- `src/app/shared/state`: estados de loading, erro e vazio.
+- `src/app/layout`: shells de navegacao administrativo e residente.
+- `src/app/features`: telas separadas por perfil e por pagina.
 
-## Scripts úteis
+## Scripts Uteis
 
 ```powershell
 npm run build
 npm test -- --watch=false
 ```
-
-## Backend futuro
-
-Os componentes consomem `SagerDataService`. Para integrar com backend, substitua a implementação interna desse serviço por chamadas `HttpClient`, preservando os métodos públicos usados pelas telas.

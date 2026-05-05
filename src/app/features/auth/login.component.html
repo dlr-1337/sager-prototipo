@@ -1,0 +1,33 @@
+<div class="login-page">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="logo-mark">SG</div>
+      <div class="logo-text">
+        <div class="logo-name">SAGER</div>
+        <div class="logo-sub">IF Goiano · Campus Urutaí</div>
+      </div>
+    </div>
+
+    <h2 class="login-title">Bem-vindo</h2>
+    <p class="login-sub">Sistema de Apoio à Gestão de Residentes</p>
+
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <div class="field">
+        <label class="label" for="email">E-mail institucional</label>
+        <input id="email" class="input" type="email" formControlName="email" placeholder="seu.email@ifgoiano.edu.br" autofocus />
+      </div>
+
+      <div class="field">
+        <label class="label" for="password">Senha</label>
+        <input id="password" class="input" type="password" formControlName="password" placeholder="••••••••" />
+      </div>
+
+      <div class="form-error" *ngIf="error">{{ error }}</div>
+
+      <button type="submit" class="btn btn-primary btn-block btn-lg" [disabled]="loading">
+        {{ loading ? 'Entrando...' : 'Entrar' }}
+      </button>
+    </form>
+  </div>
+</div>
+

@@ -1,27 +1,21 @@
 import { Routes } from '@angular/router';
 import { roleGuard } from './core/guards/role.guard';
 import { LoginComponent } from './features/auth/login.component';
-import {
-  GestorDashboardComponent,
-  GestorReportsComponent,
-  GestorResidentsComponent,
-  GestorRoomsComponent,
-  GestorSupervisorsComponent,
-} from './features/gestor/gestor-pages.component';
-import {
-  CleaningEvalComponent,
-  ExitApprovalComponent,
-  RollCallComponent,
-  SupervisorDashboardComponent,
-  WarningsPanelComponent,
-} from './features/supervisor/supervisor-pages.component';
-import {
-  ResidentExitsComponent,
-  ResidentHomeComponent,
-  ResidentNoticesComponent,
-  ResidentProfileComponent,
-  ResidentRankingComponent,
-} from './features/residente/resident-pages.component';
+import { GestorDashboardComponent } from './features/gestor/dashboard/dashboard.component';
+import { GestorReportsComponent } from './features/gestor/reports/reports.component';
+import { GestorResidentsComponent } from './features/gestor/residents/residents.component';
+import { GestorRoomsComponent } from './features/gestor/rooms/rooms.component';
+import { GestorSupervisorsComponent } from './features/gestor/supervisors/supervisors.component';
+import { CleaningEvalComponent } from './features/supervisor/cleaning-eval/cleaning-eval.component';
+import { ExitApprovalComponent } from './features/supervisor/exit-approval/exit-approval.component';
+import { RollCallComponent } from './features/supervisor/roll-call/roll-call.component';
+import { SupervisorDashboardComponent } from './features/supervisor/dashboard/dashboard.component';
+import { WarningsPanelComponent } from './features/supervisor/warnings/warnings.component';
+import { ResidentExitsComponent } from './features/residente/exits/exits.component';
+import { ResidentHomeComponent } from './features/residente/home/home.component';
+import { ResidentNoticesComponent } from './features/residente/notices/notices.component';
+import { ResidentProfileComponent } from './features/residente/profile/profile.component';
+import { ResidentRankingComponent } from './features/residente/ranking/ranking.component';
 import { MainLayoutComponent } from './layout/main-layout.component';
 import { ResidentShellComponent } from './layout/resident-shell.component';
 
@@ -36,27 +30,27 @@ export const routes: Routes = [
       {
         path: '',
         component: GestorDashboardComponent,
-        data: { title: 'Painel do Gestor', subtitle: 'Visão geral da Assistência Estudantil' },
+        data: { title: 'Painel do Gestor', subtitle: 'Visao geral da Assistencia Estudantil' },
       },
       {
         path: 'residentes',
         component: GestorResidentsComponent,
-        data: { title: 'Gerenciar Residentes', subtitle: 'Cadastro, edição e dados pessoais' },
+        data: { title: 'Gerenciar Residentes', subtitle: 'Cadastro, edicao e dados pessoais' },
       },
       {
         path: 'supervisores',
         component: GestorSupervisorsComponent,
-        data: { title: 'Gerenciar Supervisores', subtitle: 'Equipe de Assistência Estudantil' },
+        data: { title: 'Gerenciar Supervisores', subtitle: 'Equipe de Assistencia Estudantil' },
       },
       {
         path: 'quartos',
         component: GestorRoomsComponent,
-        data: { title: 'Gerenciar Quartos', subtitle: 'Dormitórios e ocupação' },
+        data: { title: 'Gerenciar Quartos', subtitle: 'Dormitorios e ocupacao' },
       },
       {
         path: 'relatorios',
         component: GestorReportsComponent,
-        data: { title: 'Relatórios', subtitle: 'Presença, limpeza e saídas' },
+        data: { title: 'Relatorios', subtitle: 'Presenca, limpeza e saidas' },
       },
     ],
   },
@@ -68,43 +62,37 @@ export const routes: Routes = [
       {
         path: '',
         component: SupervisorDashboardComponent,
-        data: {
-          title: 'Painel do Supervisor',
-          subtitle: 'Bem-vinda, Lúcia · segunda-feira, 4 de maio',
-        },
+        data: { title: 'Painel do Supervisor', subtitle: 'Resumo operacional da residencia' },
       },
       {
         path: 'chamada',
         component: RollCallComponent,
-        data: { title: 'Chamada Noturna', subtitle: '22:30 — Verificação de presença dos menores de idade' },
+        data: { title: 'Chamada Noturna', subtitle: 'Verificacao de presenca dos menores de idade' },
       },
       {
         path: 'saidas',
         component: ExitApprovalComponent,
-        data: { title: 'Autorizações de Saída', subtitle: 'Aprovar ou rejeitar solicitações' },
+        data: { title: 'Autorizacoes de Saida', subtitle: 'Aprovar ou rejeitar solicitacoes' },
       },
       {
         path: 'limpeza',
         component: CleaningEvalComponent,
-        data: { title: 'Avaliação de Limpeza', subtitle: 'Registrar avaliação dos dormitórios' },
+        data: { title: 'Avaliacao de Limpeza', subtitle: 'Registrar avaliacao dos dormitorios' },
       },
       {
         path: 'advertencias',
         component: WarningsPanelComponent,
-        data: {
-          title: 'Notificações de Advertência',
-          subtitle: 'Ocorrências detectadas — supervisor decide se aplica',
-        },
+        data: { title: 'Notificacoes de Advertencia', subtitle: 'Ocorrencias retornadas pelo backend' },
       },
       {
         path: 'residentes',
         component: GestorResidentsComponent,
-        data: { title: 'Residentes', subtitle: 'Consulta de dados e histórico' },
+        data: { title: 'Residentes', subtitle: 'Consulta de dados e historico' },
       },
       {
         path: 'relatorios',
         component: GestorReportsComponent,
-        data: { title: 'Relatórios', subtitle: 'Presença, limpeza e ocorrências' },
+        data: { title: 'Relatorios', subtitle: 'Presenca, limpeza e ocorrencias' },
       },
     ],
   },

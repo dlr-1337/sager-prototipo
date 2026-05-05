@@ -1,0 +1,71 @@
+<app-loading-state *ngIf="loading" message="Carregando sua pagina inicial..." />
+
+<app-error-state *ngIf="!loading && error" [message]="error" (retry)="loadHome()" />
+
+<ng-container *ngIf="!loading && !error">
+  <app-empty-state
+    *ngIf="!me"
+    title="Perfil nao encontrado"
+    message="Quando o backend retornar o residente autenticado, este painel exibira suas informacoes."
+  />
+
+  <ng-container *ngIf="me">
+    <div class="phone-card hero-card resident-hero">
+      <div class="hero-muted">Ola,</div>
+      <div class="font-bold hero-name">{{ me.name }}</div>
+      <div class="hero-room">Quarto {{ me.room || '--' }} - {{ me.course || '--' }}</div>
+      <div class="hero-stats">
+        <div><div class="hero-label">Posicao no ranking</div><div class="font-bold hero-value">{{ me.rank ? '#' + me.rank : '--' }}</div></div>
+        <div><div class="hero-label">Nota atual</div><div class="font-bold hero-value">{{ me.score || '--' }}</div></div>
+      </div>
+    </div>
+
+    <div class="phone-section-title">Acesso rapido</div>
+    <div class="resident-quick-grid">
+      <button class="phone-card quick-action" type="button" (click)="go('/residente/saidas')">
+        <app-icon name="door" className="ico ico-xl" />
+        <div class="font-semibold mt-2">Solicitar saida</div>
+      </button>
+      <button class="phone-card quick-action badge-anchor" type="button" (click)="go('/residente/avisos')">
+        <span class="quick-badge" *ngIf="unreadWarnings > 0">{{ unreadWarnings }}</span>
+        <app-icon name="bell" className="ico ico-xl" />
+        <div class="font-semibold mt-2">Avisos</div>
+      </button>
+      <button class="phone-card quick-action" type="button" (click)="go('/residente/ranking')">
+        <app-icon name="trophy" className="ico ico-xl" />
+        <div class="font-semibold mt-2">Ranking</div>
+      </button>
+      <button class="phone-card quick-action" type="button" (click)="go('/residente/perfil')">
+        <app-icon name="user" className="ico ico-xl" />
+        <div class="font-semibold mt-2">Meu perfil</div>
+      </button>
+    </div>
+
+    <ng-container *ngIf="lastExit">
+      <div class="phone-section-title">Minhas saidas</div>
+      <div class="phone-card">
+        <div class="flex justify-between items-center mb-2">
+          <div class="font-semibold">{{ lastExit.type || '--' }}</div>
+          <app-status-badge [status]="lastExit.status" />
+        </div>
+        <div class="text-muted phone-text">Saida: {{ lastExit.out || '--' }}</div>
+        <div class="text-muted phone-text">Retorno: {{ lastExit.back || '--' }}</div>
+      </div>
+    </ng-container>
+
+    <div class="phone-section-title">Ultimos avisos</div>
+    <app-empty-state
+      *ngIf="latestNotices.length === 0"
+      title="Nenhum aviso publicado"
+      message="Avisos enviados pelo backend aparecerao aqui."
+    />
+    <div *ngFor="let notice of latestNotices" class="phone-card clickable" (click)="go('/residente/avisos')">
+      <div class="flex justify-between items-center mb-2">
+        <app-badge kind="info">{{ notice.category }}</app-badge>
+        <span class="text-subtle date-text">{{ notice.date | dateOnly }}</span>
+      </div>
+      <div class="font-semibold">{{ notice.title }}</div>
+      <div class="text-muted phone-text mt-1">{{ notice.body }}</div>
+    </div>
+  </ng-container>
+</ng-container>

@@ -1,0 +1,101 @@
+<app-loading-state *ngIf="loading" message="Carregando solicitacoes de saida..." />
+
+<app-error-state *ngIf="!loading && error" [message]="error" (retry)="loadPage()" />
+
+<ng-container *ngIf="!loading && !error">
+  <form [formGroup]="filters">
+    <app-filter-panel [resultText]="filteredRequests.length + ' de ' + requests.length + ' solicitacoes'">
+      <app-filter-field label="Buscar" [wide]="true">
+        <input class="search-input" formControlName="search" placeholder="Residente, quarto ou motivo..." />
+      </app-filter-field>
+      <app-filter-field label="Status">
+        <select class="select" formControlName="status">
+          <option>Todos</option><option>Pendente</option><option>Aprovada</option><option>Rejeitada</option><option>Expirada</option>
+        </select>
+      </app-filter-field>
+      <app-filter-field label="Tipo de saida">
+        <select class="select" formControlName="type">
+          <option>Todos</option>
+          <option *ngFor="let type of exitTypes">{{ type }}</option>
+        </select>
+      </app-filter-field>
+      <app-filter-field label="Bloco">
+        <select class="select" formControlName="block">
+          <option>Todos</option>
+          <option *ngFor="let block of blocks" [value]="block.id">{{ block.label }}</option>
+        </select>
+      </app-filter-field>
+      <app-filter-field label="Autorizacao">
+        <select class="select" formControlName="authorization">
+          <option>Todos</option><option>Requer autorizacao</option><option>Sem autorizacao dos pais</option>
+        </select>
+      </app-filter-field>
+      <button filter-actions type="button" class="btn btn-outline btn-sm filter-clear" (click)="resetFilters()">
+        <app-icon name="refresh" /> Limpar filtros
+      </button>
+    </app-filter-panel>
+  </form>
+
+  <app-empty-state
+    *ngIf="requests.length === 0"
+    title="Nenhuma solicitacao de saida ainda"
+    message="Quando o backend retornar solicitacoes, elas aparecerao aqui."
+  />
+
+  <div class="flex flex-col gap-3" *ngIf="requests.length > 0">
+    <div *ngFor="let request of filteredRequests" class="card">
+      <div class="card-body">
+        <div class="flex items-center gap-4 mb-3 wrap">
+          <app-avatar [initials]="initials(request.residentName)" />
+          <div class="flex-1">
+            <div class="font-semibold card-name">{{ request.residentName }}</div>
+            <div class="text-muted">Quarto {{ request.room || '--' }} - {{ residentBlock(request) }} - Solicitado em {{ request.created || '--' }}</div>
+          </div>
+          <app-badge [kind]="needsFamilyAuthorization(request) ? 'info' : 'default'">{{ request.type }}</app-badge>
+          <app-status-badge [status]="request.status" />
+        </div>
+        <div class="grid-3 mb-3">
+          <div><div class="overline">SAIDA</div><div class="font-semibold">{{ request.out || '--' }}</div></div>
+          <div><div class="overline">RETORNO PREVISTO</div><div class="font-semibold">{{ request.back || '--' }}</div></div>
+          <div><div class="overline">REGRA</div><div class="font-semibold">{{ ruleSummary(request.type) }}</div></div>
+        </div>
+        <div class="mb-3">
+          <div class="overline">AUTORIZACAO E NOTIFICACAO</div>
+          <div class="text-muted mb-2">{{ ruleAuthorization(request.type) }}</div>
+          <div class="flex gap-2 wrap" *ngIf="ruleChannels(request.type).length > 0; else noChannels">
+            <app-badge *ngFor="let channel of ruleChannels(request.type)" [kind]="channelKind(channel)">{{ channel }}</app-badge>
+          </div>
+          <ng-template #noChannels><span class="text-subtle">Nenhum canal retornado pela API.</span></ng-template>
+        </div>
+        <div class="mb-3"><div class="overline">MOTIVO</div><div>{{ request.reason || '--' }}</div></div>
+        <div *ngIf="request.reasonReject" class="reject-note"><strong>Motivo da rejeicao:</strong> {{ request.reasonReject }}</div>
+        <div *ngIf="request.status === 'Pendente'" class="flex gap-3 wrap">
+          <button class="btn btn-primary" type="button" (click)="approve(request.id)" [disabled]="savingId === request.id">
+            <app-icon name="check" /> Aprovar
+          </button>
+          <button class="btn btn-outline" type="button" (click)="openReject(request)" [disabled]="savingId === request.id">
+            <app-icon name="x" /> Rejeitar
+          </button>
+          <button class="btn btn-ghost" type="button" *ngIf="needsFamilyAuthorization(request)">
+            <app-icon name="phone" /> Contatar responsavel
+          </button>
+        </div>
+        <div *ngIf="request.decidedBy" class="text-subtle table-subtext">Decidido por {{ request.decidedBy }} em {{ request.decidedAt || '--' }}</div>
+      </div>
+    </div>
+  </div>
+</ng-container>
+
+<app-modal [open]="!!rejecting" title="Rejeitar solicitacao" (close)="rejecting = null">
+  <p>Voce esta rejeitando a solicitacao de <strong>{{ rejecting?.residentName }}</strong>. O motivo sera enviado ao residente.</p>
+  <form [formGroup]="rejectForm">
+    <div class="field">
+      <label class="label">Motivo da rejeicao</label>
+      <textarea class="textarea" formControlName="reason" placeholder="Explique o motivo..."></textarea>
+    </div>
+  </form>
+  <div modal-footer class="modal-actions">
+    <button class="btn btn-outline" type="button" (click)="rejecting = null">Cancelar</button>
+    <button class="btn btn-danger" type="button" (click)="reject()" [disabled]="!!savingId">Confirmar rejeicao</button>
+  </div>
+</app-modal>
