@@ -1,0 +1,16 @@
+import { Injectable, signal } from '@angular/core';
+
+@Injectable({ providedIn: 'root' })
+export class ToastService {
+  private readonly messageState = signal('');
+  readonly message = this.messageState.asReadonly();
+
+  show(message: string): void {
+    this.messageState.set(message);
+  }
+
+  clear(): void {
+    this.messageState.set('');
+  }
+}
+

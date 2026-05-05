@@ -1,5 +1,6 @@
-// SAGER demo data
-window.SAGER_DATA = {
+import type { SagerDataset } from '../models/sager.models';
+
+const baseData = {
   // Blocos: R3 (10 quartos masc.), R2 (6 quartos masc.), F1 (8 quartos fem.)
   blocks: [
     { id: "R3", name: "R3", gender: "Masculino", rooms: 10, label: "Bloco R3 — Masculino" },
@@ -133,12 +134,19 @@ window.SAGER_DATA = {
     { id: 403, room: "F1-201", date: "2026-04-23", organization: 9, hygiene: 9, beds: 10, score: 9.2, supervisor: "Lúcia Pacheco", note: "" },
     { id: 404, room: "R3-104", date: "2026-04-21", organization: 6, hygiene: 7, beds: 8, score: 7.2, supervisor: "Roberto Mendes", note: "Necessita melhora na organização das mesas e armário." },
   ],
+} satisfies Omit<SagerDataset, 'rollCallToday'>;
+
+export const mockSagerData: SagerDataset = {
+  ...baseData,
+  rollCallToday: baseData.residents
+    .filter((resident) => resident.minor)
+    .map((resident) => ({
+      residentId: resident.id,
+      name: resident.name,
+      room: resident.room,
+      block: resident.block,
+      status: null,
+    })),
 };
 
-// rollCallToday: derivado dinamicamente — todos os residentes menores de idade
-window.SAGER_DATA.rollCallToday = window.SAGER_DATA.residents
-  .filter(r => r.minor)
-  .map(r => ({ residentId: r.id, name: r.name, room: r.room, block: r.block, status: null }));
-
-window.SAGER_EXIT_TYPES = Object.keys(window.SAGER_DATA.exitTypeRules);
-window.SAGER_EXIT_RULES = window.SAGER_DATA.exitTypeRules;
+export const mockExitTypes = Object.keys(mockSagerData.exitTypeRules);

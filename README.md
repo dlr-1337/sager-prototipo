@@ -1,30 +1,18 @@
-# SAGER Prototipo
+# SAGER Protótipo Angular
 
-Protótipo estático do SAGER, um Sistema de Apoio à Gestão de Residentes para o IF Goiano - Campus Urutaí.
+Frontend Angular do SAGER, Sistema de Apoio à Gestão de Residentes para o IF Goiano - Campus Urutaí.
 
-## Como rodar no Windows
-
-1. Instale o Python, se ainda não estiver instalado: https://www.python.org/downloads/
-2. Baixe ou clone este repositório.
-3. Dê dois cliques em `rodar.bat`.
-4. Abra a página:
-
-```text
-http://127.0.0.1:5173/SAGER%20Prot%C3%B3tipo.html
-```
-
-## Como rodar manualmente
-
-No terminal, dentro da pasta do projeto:
+## Como rodar
 
 ```powershell
-python -m http.server 5173 --bind 127.0.0.1
+npm install
+npm start
 ```
 
 Depois acesse:
 
 ```text
-http://127.0.0.1:5173/SAGER%20Prot%C3%B3tipo.html
+http://localhost:4200
 ```
 
 ## Contas de demonstração
@@ -37,12 +25,22 @@ Use qualquer senha.
 | Supervisor | `lucia.pacheco@ifgoiano.edu.br` |
 | Residente | `ana.silva@estudante.ifgoiano.edu.br` |
 
-## Estrutura principal
+## Estrutura
 
-- `SAGER Protótipo.html`: página principal do protótipo.
-- `app.jsx`: entrada da aplicação e alternância entre perfis.
-- `gestor.jsx`, `supervisor.jsx`, `resident.jsx`: telas por perfil.
-- `components.jsx`: componentes compartilhados.
-- `data.js`: dados demonstrativos.
-- `styles.css`: estilos visuais.
-- `rodar.bat`: script para iniciar o servidor local no Windows.
+- `src/app/core/models`: contratos TypeScript do domínio.
+- `src/app/core/data`: dados mockados tipados enquanto o backend não existe.
+- `src/app/core/services`: autenticação demo, dados do SAGER, tema e toast.
+- `src/app/shared`: componentes visuais e utilitários reutilizáveis.
+- `src/app/layout`: shells de navegação administrativo e residente.
+- `src/app/features`: telas por perfil.
+
+## Scripts úteis
+
+```powershell
+npm run build
+npm test -- --watch=false
+```
+
+## Backend futuro
+
+Os componentes consomem `SagerDataService`. Para integrar com backend, substitua a implementação interna desse serviço por chamadas `HttpClient`, preservando os métodos públicos usados pelas telas.
