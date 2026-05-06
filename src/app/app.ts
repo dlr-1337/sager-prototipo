@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { ThemeService } from './core/services/theme.service';
-import { ToastComponent } from './shared/ui/ui-components';
+import { ToastComponent } from './components/ui/ui-components';
 
 @Component({
   selector: 'app-root',

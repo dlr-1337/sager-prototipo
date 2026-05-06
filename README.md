@@ -47,10 +47,14 @@ O token e armazenado no `localStorage` e enviado como `Authorization: Bearer <to
 - `src/app/core/services/api`: servicos HTTP por dominio, apontando para `/api`.
 - `src/app/core/guards`: protecao de rotas por perfil.
 - `src/app/core/interceptors`: interceptor de autenticacao.
-- `src/app/shared/ui`: componentes visuais reutilizaveis.
-- `src/app/shared/state`: estados de loading, erro e vazio.
-- `src/app/layout`: shells de navegacao administrativo e residente.
-- `src/app/features`: telas separadas por perfil e por pagina.
+- `src/app/auth/login`: tela de login fora dos modulos de perfil.
+- `src/app/components/ui`: componentes visuais reutilizaveis e CSS global de UI.
+- `src/app/components/state`: estados de loading, erro e vazio.
+- `src/app/components/layout`: sidebar, topbar e shell mobile do residente.
+- `src/app/modules/gestor`: telas do perfil gestor.
+- `src/app/modules/supervisor`: telas do perfil supervisor.
+- `src/app/modules/residente`: telas do perfil residente.
+- `src/styles.css`: tokens, reset/base e utilitarios globais minimos.
 
 ## Scripts Uteis
 

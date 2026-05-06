@@ -1,0 +1,40 @@
+.shortcut-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-5);
+}
+
+.report-choice {
+  padding: var(--space-5);
+  text-align: left;
+  cursor: pointer;
+  border-width: 2px;
+}
+.report-choice.active {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+.report-choice-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+.report-choice.active .report-choice-icon { background: var(--primary); color: white; }
+.report-title { font-size: var(--font-lg); }
+.report-desc { font-size: 13px; margin-top: 2px; }
+
+@media (max-width: 960px) {
+  .dashboard-grid { grid-template-columns: 1fr; }
+}

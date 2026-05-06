@@ -1,0 +1,31 @@
+<div class="resident-shell-wrap" [class.desktop]="isDesktop()">
+  <div class="phone-shell">
+    <div class="phone-header">
+      <a *ngIf="!isDesktop() && currentPath() !== '/residente'" class="btn btn-ghost btn-sm" routerLink="/residente">
+        <app-icon name="chevronLeft" />
+      </a>
+      <div *ngIf="isDesktop()" class="logo-mark logo-mark-small">SG</div>
+      <div class="phone-title">{{ title() }}</div>
+      <button class="btn btn-ghost btn-sm" type="button" (click)="logout()" title="Sair">
+        <app-icon name="logout" />
+      </button>
+    </div>
+
+    <div class="phone-tabbar">
+      <a
+        *ngFor="let tab of visibleTabs"
+        class="tabbar-item"
+        [routerLink]="tab.path"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: tab.path === '/residente' }"
+      >
+        <app-icon [name]="tab.icon" className="ico tabbar-icon" />
+        {{ tab.label }}
+      </a>
+    </div>
+
+    <div class="phone-content">
+      <router-outlet />
+    </div>
+  </div>
+</div>

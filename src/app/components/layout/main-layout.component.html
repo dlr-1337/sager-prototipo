@@ -1,0 +1,54 @@
+<div class="app">
+  <aside class="sidebar" [class.open]="sidebarOpen()">
+    <div class="sidebar-header">
+      <div class="logo-mark">SG</div>
+      <div class="logo-text">
+        <div class="logo-name">SAGER</div>
+        <div class="logo-sub">IF Goiano - Urutai</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a
+        *ngFor="let item of navItems"
+        class="nav-item"
+        [routerLink]="item.path"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: item.path === basePath }"
+        (click)="sidebarOpen.set(false)"
+      >
+        <span class="icon"><app-icon [name]="item.icon" /></span>
+        <span>{{ item.label }}</span>
+        <span class="badge" *ngIf="item.pendingBadge && (pendingExits$ | async) as pending">{{ pending }}</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-user" *ngIf="auth.currentUser() as user">
+      <app-avatar [initials]="initials(user.name)" />
+      <div class="user-info">
+        <div class="user-name">{{ user.name }}</div>
+        <div class="user-role">{{ user.role === 'gestor' ? 'Gestor - AE' : 'Supervisor' }}</div>
+      </div>
+      <button class="btn btn-ghost btn-sm" type="button" (click)="logout()" title="Sair">
+        <app-icon name="logout" />
+      </button>
+    </div>
+  </aside>
+
+  <div class="sidebar-overlay" *ngIf="sidebarOpen()" (click)="sidebarOpen.set(false)"></div>
+
+  <main class="main">
+    <div class="page-header">
+      <button class="mobile-menu-btn" type="button" (click)="sidebarOpen.set(true)" aria-label="Menu">
+        <app-icon name="menu" />
+      </button>
+      <div class="flex-1">
+        <h1 class="page-title">{{ title() }}</h1>
+        <div class="page-subtitle">{{ subtitle() }}</div>
+      </div>
+    </div>
+    <div class="page-content">
+      <router-outlet />
+    </div>
+  </main>
+</div>
