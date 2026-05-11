@@ -47,7 +47,7 @@
   z-index: 10;
 }
 .phone-title { font-size: var(--font-xl); font-weight: 700; flex: 1; }
-.phone-content { flex: 1; padding: var(--space-4); }
+.phone-content { flex: 1; padding: var(--space-4); padding-bottom: calc(var(--space-4) + 84px); }
 .phone-tabbar {
   position: sticky;
   bottom: 0;
@@ -79,6 +79,7 @@
 }
 .resident-shell-wrap.desktop .phone-content {
   padding: var(--space-5) var(--space-6);
+  padding-bottom: calc(var(--space-5) + 84px);
   overflow-y: auto;
   max-height: calc(100vh - 180px);
 }

@@ -13,7 +13,7 @@ import { ErrorStateComponent, LoadingStateComponent } from '../../../components/
   standalone: true,
   imports: [CommonModule, IconComponent, StatCardComponent, LoadingStateComponent, ErrorStateComponent],
   templateUrl: './dashboard.component.html',
-  styleUrl: './dashboard.component.css',
+  styleUrls: ['./dashboard.component.css', '../gestor.shared.css'],
 })
 export class GestorDashboardComponent implements OnInit {
   private readonly residentsService = inject(ResidentsService);
@@ -25,6 +25,7 @@ export class GestorDashboardComponent implements OnInit {
   error = '';
   totalResidents = 0;
   totalRooms = 0;
+  occupiedRooms = 0;
   minorCount = 0;
   pendingExits = 0;
   avgScore = '--';
@@ -47,6 +48,7 @@ export class GestorDashboardComponent implements OnInit {
         next: ({ residents, rooms, exits }) => {
           this.totalResidents = residents.length;
           this.totalRooms = rooms.length;
+          this.occupiedRooms = rooms.filter((room) => room.occupants > 0).length;
           this.minorCount = residents.filter((resident) => resident.minor).length;
           this.pendingExits = exits.filter((request) => request.status === 'Pendente').length;
           this.avgScore = residents.length
@@ -57,6 +59,7 @@ export class GestorDashboardComponent implements OnInit {
           this.error = 'Não foi possível carregar os indicadores. Verifique se o backend está disponível.';
           this.totalResidents = 0;
           this.totalRooms = 0;
+          this.occupiedRooms = 0;
           this.minorCount = 0;
           this.pendingExits = 0;
           this.avgScore = '--';
@@ -68,4 +71,3 @@ export class GestorDashboardComponent implements OnInit {
     void this.router.navigate([path]);
   }
 }
-

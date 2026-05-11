@@ -1,4 +1,4 @@
-<app-loading-state *ngIf="loading" message="Carregando advertencias..." />
+<app-loading-state *ngIf="loading" message="Carregando advertências..." />
 
 <app-error-state *ngIf="!loading && error" [message]="error" (retry)="loadPage()" />
 
@@ -7,18 +7,18 @@
     <div class="card-body flex gap-3 items-start">
       <div class="notif-icon warning"><app-icon name="info" /></div>
       <div>
-        <div class="font-semibold">Notificacoes de advertencia</div>
+        <div class="font-semibold">Notificações de advertência</div>
         <div class="warning-info-text">
-          Esta tela exibe ocorrencias retornadas pelo backend. O supervisor decide presencialmente se uma advertencia deve ser aplicada.
+          Esta tela apenas <strong>notifica</strong> ocorrências detectadas pelo sistema. O sistema não registra advertências automaticamente — cabe ao supervisor decidir se aplica ou não a advertência ao aluno presencialmente.
         </div>
       </div>
     </div>
   </div>
 
   <form [formGroup]="filters">
-    <app-filter-panel [resultText]="filteredWarnings.length + ' de ' + warnings.length + ' notificacoes'">
+    <app-filter-panel [resultText]="filteredWarnings.length + ' de ' + warnings.length + ' notificações'">
       <app-filter-field label="Buscar" [wide]="true">
-        <input class="search-input" formControlName="search" placeholder="Residente, motivo ou descricao..." />
+        <input class="search-input" formControlName="search" placeholder="Residente, motivo ou descrição..." />
       </app-filter-field>
       <app-filter-field label="Bloco">
         <select class="select" formControlName="block">
@@ -28,12 +28,12 @@
       </app-filter-field>
       <app-filter-field label="Gravidade">
         <select class="select" formControlName="level">
-          <option>Todas</option><option>Leve</option><option>Media</option><option>Grave</option>
+          <option>Todas</option><option>Leve</option><option>Média</option><option>Grave</option>
         </select>
       </app-filter-field>
       <app-filter-field label="Leitura">
         <select class="select" formControlName="read">
-          <option>Todas</option><option>Nao lidas</option><option>Lidas</option>
+          <option>Todas</option><option>Não lidas</option><option>Lidas</option>
         </select>
       </app-filter-field>
       <app-filter-field label="Supervisor">
@@ -50,8 +50,8 @@
 
   <app-empty-state
     *ngIf="warnings.length === 0"
-    title="Nenhuma advertencia retornada"
-    message="Quando o backend retornar notificacoes, elas aparecerao nesta tabela."
+    title="Nenhuma advertência retornada"
+    message="Quando o backend retornar notificações, elas aparecerão nesta tabela."
   />
 
   <div class="card" *ngIf="warnings.length > 0">
@@ -72,7 +72,7 @@
   </div>
 </ng-container>
 
-<app-modal [open]="!!viewing" title="Visualizar advertencia" (close)="viewing = null">
+<app-modal [open]="!!viewing" title="Visualizar advertência" (close)="viewing = null">
   <div class="grid-2">
     <div><div class="text-subtle">Residente</div><div class="font-semibold">{{ viewing?.residentName }}</div></div>
     <div><div class="text-subtle">Data</div><div class="font-semibold">{{ viewing?.date | dateOnly }}</div></div>
@@ -80,7 +80,7 @@
     <div><div class="text-subtle">Detectado por</div><div class="font-semibold">{{ viewing?.supervisor }}</div></div>
   </div>
   <div class="field"><label class="label">Motivo</label><div>{{ viewing?.reason }}</div></div>
-  <div class="field"><label class="label">Descricao</label><div class="text-muted">{{ viewing?.description }}</div></div>
+  <div class="field"><label class="label">Descrição</label><div class="text-muted">{{ viewing?.description }}</div></div>
   <app-badge kind="success">Marcada como lida</app-badge>
   <div modal-footer class="modal-actions">
     <button class="btn btn-primary" type="button" (click)="viewing = null">Fechar</button>

@@ -10,25 +10,25 @@
       [trend]="minorsToday - checkedIn + ' pendentes'"
       trendDir="down"
     />
-    <app-stat-card label="Saidas a aprovar" [value]="pendingExits" trend="Dados vindos da API" />
-    <app-stat-card label="Avaliacoes de limpeza" [value]="cleaningEvaluations" trend="Historico retornado pelo backend" />
+    <app-stat-card label="Saídas a aprovar" [value]="pendingExits" trend="Hoje" />
+    <app-stat-card label="Avaliações de limpeza" [value]="cleaningEvaluations" trend="esta semana" />
   </div>
 
   <div class="dashboard-grid">
     <div class="card">
-      <div class="card-header"><h3 class="card-title">Proximas tarefas</h3></div>
+      <div class="card-header"><h3 class="card-title">Próximas tarefas</h3></div>
       <div class="card-body flex flex-col gap-3">
         <button class="btn btn-primary btn-block btn-lg" type="button" (click)="go('/supervisor/chamada')">
           <app-icon name="moon" /> Iniciar chamada noturna
         </button>
         <button class="btn btn-outline btn-block" type="button" (click)="go('/supervisor/saidas')">
-          <app-icon name="door" /> Aprovar saidas ({{ pendingExits }})
+          <app-icon name="door" /> Aprovar saídas ({{ pendingExits }})
         </button>
         <button class="btn btn-outline btn-block" type="button" (click)="go('/supervisor/limpeza')">
           <app-icon name="sparkles" /> Avaliar limpeza
         </button>
         <button class="btn btn-outline btn-block" type="button" (click)="go('/supervisor/advertencias')">
-          <app-icon name="warning" /> Ver advertencias
+          <app-icon name="warning" /> Notificar advertência
         </button>
       </div>
     </div>
@@ -42,7 +42,7 @@
         <app-empty-state
           *ngIf="minorsToday === 0 && pendingExits === 0 && cleaningEvaluations === 0"
           title="Nenhuma tarefa retornada ainda"
-          message="Quando o backend enviar chamadas, saidas ou avaliacoes, este painel exibira os resumos."
+          message="Quando o backend enviar chamadas, saídas ou avaliações, este painel exibirá os resumos."
         />
       </div>
     </div>

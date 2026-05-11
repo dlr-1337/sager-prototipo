@@ -16,7 +16,7 @@ import { DateOnlyPipe } from '../../../shared/utils/date-only.pipe';
   standalone: true,
   imports: [CommonModule, IconComponent, BadgeComponent, StatusBadgeComponent, DateOnlyPipe, LoadingStateComponent, ErrorStateComponent, EmptyStateComponent],
   templateUrl: './home.component.html',
-  styleUrl: './home.component.css',
+  styleUrls: ['./home.component.css', '../residente.shared.css'],
 })
 export class ResidentHomeComponent implements OnInit {
   private readonly residentsService = inject(ResidentsService);
@@ -67,7 +67,7 @@ export class ResidentHomeComponent implements OnInit {
           this.warnings = warnings;
         },
         error: () => {
-          this.error = 'Nao foi possivel carregar o inicio do residente.';
+          this.error = 'Não foi possível carregar o início do residente.';
           this.me = null;
           this.exits = [];
           this.notices = [];

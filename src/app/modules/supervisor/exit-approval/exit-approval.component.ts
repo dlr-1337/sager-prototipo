@@ -37,7 +37,7 @@ import { initialsFromName, textMatch, uniqueValues } from '../../../shared/utils
     EmptyStateComponent,
   ],
   templateUrl: './exit-approval.component.html',
-  styleUrl: './exit-approval.component.css',
+  styleUrls: ['./exit-approval.component.css', '../supervisor.shared.css'],
 })
 export class ExitApprovalComponent implements OnInit {
   private readonly exitRequestsService = inject(ExitRequestsService);
@@ -83,8 +83,8 @@ export class ExitApprovalComponent implements OnInit {
         (filters.type === 'Todos' || request.type === filters.type) &&
         (filters.block === 'Todos' || resident?.block === filters.block) &&
         (filters.authorization === 'Todos' ||
-          (filters.authorization === 'Requer autorizacao' && this.needsFamilyAuthorization(request)) ||
-          (filters.authorization === 'Sem autorizacao dos pais' && !this.needsFamilyAuthorization(request)))
+          (filters.authorization === 'Requer autorização' && this.needsFamilyAuthorization(request)) ||
+          (filters.authorization === 'Sem autorização dos pais' && !this.needsFamilyAuthorization(request)))
       );
     });
   }
@@ -108,7 +108,7 @@ export class ExitApprovalComponent implements OnInit {
           this.typeRules = typeRules;
         },
         error: () => {
-          this.error = 'Nao foi possivel carregar solicitacoes de saida.';
+          this.error = 'Não foi possível carregar solicitações de saída.';
           this.requests = [];
           this.blocks = [];
           this.residents = [];
@@ -165,7 +165,7 @@ export class ExitApprovalComponent implements OnInit {
           this.toast.show('Saida aprovada');
           this.loadPage();
         },
-        error: () => this.toast.show('Nao foi possivel aprovar a saida'),
+        error: () => this.toast.show('Não foi possível aprovar a saída'),
       });
   }
 
@@ -188,7 +188,7 @@ export class ExitApprovalComponent implements OnInit {
           this.toast.show('Saida rejeitada');
           this.loadPage();
         },
-        error: () => this.toast.show('Nao foi possivel rejeitar a saida'),
+        error: () => this.toast.show('Não foi possível rejeitar a saída'),
       });
   }
 }

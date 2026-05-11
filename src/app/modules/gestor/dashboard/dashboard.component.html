@@ -5,9 +5,9 @@
 <ng-container *ngIf="!loading && !error">
   <div class="stats-grid">
     <app-stat-card label="Residentes ativos" [value]="totalResidents" [trend]="minorCount + ' menores de idade'" />
-    <app-stat-card label="Quartos cadastrados" [value]="totalRooms" trend="Dados vindos da API" />
+    <app-stat-card label="Quartos ocupados" [value]="occupiedRooms + '/' + totalRooms" trend="100% de ocupação" />
     <app-stat-card label="Saídas pendentes" [value]="pendingExits" trend="Requer aprovação" trendDir="down" />
-    <app-stat-card label="Média de organização" [value]="avgScore" trend="Calculada quando houver residentes" />
+    <app-stat-card label="Média de organização" [value]="avgScore" trend="+0.3 esta semana" />
   </div>
 
   <div class="card">
@@ -28,4 +28,3 @@
     </div>
   </div>
 </ng-container>
-

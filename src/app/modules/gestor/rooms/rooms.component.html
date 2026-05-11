@@ -10,7 +10,7 @@
 
     <app-filter-panel [resultText]="filteredRooms.length + ' de ' + rooms.length + ' quartos'">
       <app-filter-field label="Buscar" [wide]="true">
-        <input class="search-input" formControlName="search" placeholder="Numero, bloco ou andar..." />
+        <input class="search-input" formControlName="search" placeholder="Número, bloco ou andar..." />
       </app-filter-field>
       <app-filter-field label="Bloco">
         <select class="select" formControlName="block">
@@ -24,7 +24,7 @@
           <option *ngFor="let floor of floors">{{ floor }}</option>
         </select>
       </app-filter-field>
-      <app-filter-field label="Ocupacao">
+      <app-filter-field label="Ocupação">
         <select class="select" formControlName="occupancy">
           <option>Todos</option>
           <option>Com vagas</option>
@@ -40,19 +40,19 @@
   <app-empty-state
     *ngIf="rooms.length === 0"
     title="Nenhum quarto cadastrado ainda"
-    message="Quando o backend retornar quartos, eles aparecerao nesta lista."
+    message="Quando o backend retornar quartos, eles aparecerão nesta lista."
   />
 
   <div class="card" *ngIf="rooms.length > 0">
     <table class="table">
-      <thead><tr><th>Quarto</th><th>Bloco</th><th>Andar</th><th>Capacidade</th><th>Ocupacao</th><th></th></tr></thead>
+      <thead><tr><th>Quarto</th><th>Bloco</th><th>Andar</th><th>Capacidade</th><th>Ocupação</th><th></th></tr></thead>
       <tbody>
         <tr *ngFor="let room of filteredRooms">
           <td class="font-semibold">{{ room.number || '--' }}</td>
           <td data-label="Bloco">{{ room.block || '--' }}</td>
           <td data-label="Andar">{{ room.floor || '--' }}</td>
           <td data-label="Capacidade">{{ room.capacity || 0 }} camas</td>
-          <td data-label="Ocupacao">
+          <td data-label="Ocupação">
             <app-badge [kind]="room.occupants < room.capacity ? 'success' : 'warning'">{{ room.occupants || 0 }}/{{ room.capacity || 0 }}</app-badge>
           </td>
           <td><button class="btn btn-ghost btn-sm" type="button" (click)="openRoom(room)"><app-icon name="edit" /></button></td>
@@ -64,11 +64,11 @@
 
 <app-modal [open]="roomModalOpen" [title]="roomModalTitle" (close)="roomModalOpen = false">
   <form [formGroup]="roomForm" class="grid-2">
-    <div class="field"><label class="label">Numero</label><input class="input" formControlName="number" placeholder="Ex.: A-101" /></div>
+    <div class="field"><label class="label">Número</label><input class="input" formControlName="number" placeholder="Ex.: A-101" /></div>
     <div class="field">
       <label class="label">Bloco</label>
       <select class="select" formControlName="block" [attr.disabled]="blocks.length === 0 ? true : null">
-        <option value="" *ngIf="blocks.length === 0">Nenhum bloco disponivel</option>
+        <option value="" *ngIf="blocks.length === 0">Nenhum bloco disponível</option>
         <option *ngFor="let block of blocks" [value]="block.id">{{ block.label }}</option>
       </select>
     </div>

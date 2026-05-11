@@ -4,7 +4,7 @@
       <div class="logo-mark">SG</div>
       <div class="logo-text">
         <div class="logo-name">SAGER</div>
-        <div class="logo-sub">IF Goiano - Urutai</div>
+        <div class="logo-sub">IF Goiano · Campus Urutaí</div>
       </div>
     </div>
 
@@ -23,11 +23,11 @@
       </a>
     </nav>
 
-    <div class="sidebar-user" *ngIf="auth.currentUser() as user">
+    <div class="sidebar-user" *ngIf="displayUser() as user">
       <app-avatar [initials]="initials(user.name)" />
       <div class="user-info">
         <div class="user-name">{{ user.name }}</div>
-        <div class="user-role">{{ user.role === 'gestor' ? 'Gestor - AE' : 'Supervisor' }}</div>
+        <div class="user-role">{{ user.role === 'gestor' ? 'Gestor · AE' : 'Supervisor · Diurno' }}</div>
       </div>
       <button class="btn btn-ghost btn-sm" type="button" (click)="logout()" title="Sair">
         <app-icon name="logout" />

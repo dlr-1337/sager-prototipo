@@ -1,4 +1,4 @@
-<app-loading-state *ngIf="loading" message="Carregando parametros de relatorio..." />
+<app-loading-state *ngIf="loading" message="Carregando parâmetros de relatório..." />
 
 <app-error-state *ngIf="!loading && error" [message]="error" (retry)="loadBlocks()" />
 
@@ -18,7 +18,7 @@
   </div>
 
   <form [formGroup]="reportForm">
-    <app-filter-panel title="Parametros do relatorio" [resultText]="activeReport.title">
+    <app-filter-panel title="Parâmetros do relatório" [resultText]="activeReport.title">
       <app-filter-field label="Data inicial"><input class="input" type="date" formControlName="startDate" /></app-filter-field>
       <app-filter-field label="Data final"><input class="input" type="date" formControlName="endDate" /></app-filter-field>
       <app-filter-field label="Formato">
@@ -46,10 +46,10 @@
   <app-empty-state
     *ngIf="blocks.length === 0"
     title="Nenhum bloco retornado pela API"
-    message="Os relatorios continuam configuraveis, mas os filtros por bloco dependem do backend."
+    message="Os relatórios continuam configuráveis, mas os filtros por bloco dependem do backend."
   />
 
   <div class="page-actions">
-    <button class="btn btn-primary" type="button" (click)="generateReport()"><app-icon name="download" /> Gerar relatorio</button>
+    <button class="btn btn-primary" type="button" (click)="generateReport()"><app-icon name="download" /> Gerar relatório</button>
   </div>
 </ng-container>

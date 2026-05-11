@@ -11,7 +11,7 @@
       </div>
       <div class="flex items-center gap-3 wrap">
         <div class="text-muted">
-          {{ filled }} de {{ total }} marcados · {{ authorizedAbsences }} autorizadas · {{ unauthorizedAbsences }} sem autorizacao
+          {{ filled }} de {{ total }} marcados · {{ authorizedAbsences }} autorizadas · {{ unauthorizedAbsences }} sem autorização
         </div>
         <button class="btn btn-primary btn-lg" type="button" (click)="confirmRollCall()" [disabled]="saving">
           <app-icon name="check" /> {{ saving ? 'Salvando...' : 'Confirmar chamada' }}
@@ -31,13 +31,13 @@
           <option *ngFor="let block of blocks" [value]="block.id">{{ block.label }}</option>
         </select>
       </app-filter-field>
-      <app-filter-field label="Situacao">
+      <app-filter-field label="Situação">
         <select class="select" formControlName="status">
           <option>Todos</option>
           <option>Pendentes</option>
           <option>Presentes</option>
           <option>Ausentes autorizados</option>
-          <option>Ausentes sem autorizacao</option>
+          <option>Ausentes sem autorização</option>
         </select>
       </app-filter-field>
       <button filter-actions type="button" class="btn btn-outline btn-sm filter-clear" (click)="resetFilters()">
@@ -49,7 +49,7 @@
   <app-empty-state
     *ngIf="rollCall.length === 0"
     title="Nenhum residente para chamada"
-    message="Quando o backend retornar residentes menores de idade, eles aparecerao aqui."
+    message="Quando o backend retornar residentes menores de idade, eles aparecerão aqui."
   />
 
   <div *ngFor="let group of byBlock" class="card mb-4 block-group">
@@ -63,7 +63,7 @@
       </div>
       <div class="block-header-right">
         <span class="block-stat block-stat-pres" title="Presentes">{{ blockStats(group.residents).presente }}</span>
-        <span class="block-stat block-stat-just" title="Ausentes com saida aprovada">{{ blockStats(group.residents).autorizado }}</span>
+        <span class="block-stat block-stat-just" title="Ausentes com saída aprovada">{{ blockStats(group.residents).autorizado }}</span>
         <span class="block-stat block-stat-aus" title="Ausentes">{{ blockStats(group.residents).ausente }}</span>
         <span class="block-stat block-stat-pend" title="Pendentes">{{ blockStats(group.residents).pend }}</span>
         <app-icon name="chevronRight" [className]="isBlockOpen(group.block.id) ? 'ico rotate-90' : 'ico'" />
@@ -76,10 +76,10 @@
           <div class="font-semibold truncate">{{ entry.name }}</div>
           <div class="text-subtle table-subtext">Quarto {{ entry.room || '--' }}</div>
           <div class="mt-2" *ngIf="statusFor(entry.residentId) === 'ausente' && approvedExit(entry.residentId) as exit">
-            <app-badge kind="success">Saida aprovada: {{ exit.type }}</app-badge>
+            <app-badge kind="success">Saída aprovada: {{ exit.type }}</app-badge>
           </div>
           <div class="mt-2" *ngIf="statusFor(entry.residentId) === 'ausente' && !approvedExit(entry.residentId)">
-            <app-badge kind="danger">Sem autorizacao previa</app-badge>
+            <app-badge kind="danger">Sem autorização prévia</app-badge>
           </div>
         </div>
         <div class="rollcall-actions">

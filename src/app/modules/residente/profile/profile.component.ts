@@ -15,7 +15,7 @@ import { initialsFromName } from '../../../shared/utils/text';
   standalone: true,
   imports: [CommonModule, AvatarComponent, BadgeComponent, IconComponent, DateOnlyPipe, LoadingStateComponent, ErrorStateComponent, EmptyStateComponent],
   templateUrl: './profile.component.html',
-  styleUrl: './profile.component.css',
+  styleUrls: ['./profile.component.css', '../residente.shared.css'],
 })
 export class ResidentProfileComponent implements OnInit {
   private readonly residentsService = inject(ResidentsService);
@@ -44,7 +44,7 @@ export class ResidentProfileComponent implements OnInit {
       .subscribe({
         next: (me) => (this.me = me),
         error: () => {
-          this.error = 'Nao foi possivel carregar seu perfil.';
+          this.error = 'Não foi possível carregar seu perfil.';
           this.me = null;
         },
       });

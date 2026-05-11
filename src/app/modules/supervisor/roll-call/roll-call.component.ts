@@ -33,7 +33,7 @@ import { initialsFromName, textMatch } from '../../../shared/utils/text';
     EmptyStateComponent,
   ],
   templateUrl: './roll-call.component.html',
-  styleUrl: './roll-call.component.css',
+  styleUrls: ['./roll-call.component.css', '../supervisor.shared.css'],
 })
 export class RollCallComponent implements OnInit {
   private readonly rollCallService = inject(RollCallService);
@@ -89,7 +89,7 @@ export class RollCallComponent implements OnInit {
           (filters.status === 'Pendentes' && !current) ||
           (filters.status === 'Presentes' && current === 'presente') ||
           (filters.status === 'Ausentes autorizados' && current === 'ausente' && approvedExit) ||
-          (filters.status === 'Ausentes sem autorizacao' && current === 'ausente' && !approvedExit))
+          (filters.status === 'Ausentes sem autorização' && current === 'ausente' && !approvedExit))
       );
     });
   }
@@ -121,7 +121,7 @@ export class RollCallComponent implements OnInit {
           blocks.forEach((block) => (this.openBlocks[block.id] = true));
         },
         error: () => {
-          this.error = 'Nao foi possivel carregar a chamada noturna.';
+          this.error = 'Não foi possível carregar a chamada noturna.';
           this.rollCall = [];
           this.blocks = [];
           this.exits = [];
@@ -176,7 +176,7 @@ export class RollCallComponent implements OnInit {
       .pipe(finalize(() => (this.saving = false)))
       .subscribe({
         next: () => this.toast.show('Chamada registrada'),
-        error: () => this.toast.show('Nao foi possivel registrar a chamada'),
+        error: () => this.toast.show('Não foi possível registrar a chamada'),
       });
   }
 }

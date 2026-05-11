@@ -4,9 +4,9 @@
 
 <ng-container *ngIf="!loading && !error">
   <div class="phone-card text-center ranking-summary">
-    <div class="text-muted date-text">Sua posicao</div>
+    <div class="text-muted date-text">Sua posição</div>
     <div class="font-bold ranking-position">{{ me?.rank ? '#' + me?.rank : '--' }}</div>
-    <div class="font-semibold">Quarto {{ me?.room || '--' }} - Nota {{ me?.score || '--' }}</div>
+    <div class="font-semibold">Quarto {{ me?.room || '--' }} · Nota {{ me?.score || '--' }}</div>
   </div>
 
   <div class="flex gap-2 mb-4 period-tabs">
@@ -31,16 +31,16 @@
   <app-empty-state
     *ngIf="residents.length === 0"
     title="Nenhum residente no ranking"
-    message="Quando o backend retornar residentes, o ranking sera calculado por nota."
+    message="Quando o backend retornar residentes, o ranking será calculado por nota."
   />
 
-  <div class="phone-section-title" *ngIf="residents.length > 0">Top quartos - {{ period }}</div>
+  <div class="phone-section-title" *ngIf="residents.length > 0">Top quartos · {{ period }}</div>
   <div *ngFor="let resident of ranked; let index = index" class="rank-row" [class.current]="resident.id === me?.id">
     <div class="rank-position" [class.gold]="index === 0" [class.silver]="index === 1" [class.bronze]="index === 2">{{ index + 1 }}</div>
     <div class="rank-info">
       <div class="font-semibold">
         {{ resident.room || '--' }}
-        <app-badge *ngIf="resident.id === me?.id" kind="success">Voce</app-badge>
+        <app-badge *ngIf="resident.id === me?.id" kind="success">Você</app-badge>
       </div>
       <div class="text-subtle date-text">{{ resident.id === me?.id ? resident.name : '--' }}</div>
     </div>

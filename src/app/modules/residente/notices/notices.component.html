@@ -1,17 +1,17 @@
-<app-loading-state *ngIf="loading" message="Carregando avisos e advertencias..." />
+<app-loading-state *ngIf="loading" message="Carregando avisos e advertências..." />
 
 <app-error-state *ngIf="!loading && error" [message]="error" (retry)="loadPage()" />
 
 <ng-container *ngIf="!loading && !error">
   <div class="section-tabs">
     <button class="section-tab" type="button" [class.active]="tab === 'avisos'" (click)="tab = 'avisos'">Avisos ({{ notices.length }})</button>
-    <button class="section-tab" type="button" [class.active]="tab === 'advertencias'" (click)="tab = 'advertencias'">Advertencias ({{ warnings.length }})</button>
+    <button class="section-tab" type="button" [class.active]="tab === 'advertencias'" (click)="tab = 'advertencias'">Advertências ({{ warnings.length }})</button>
   </div>
 
   <form [formGroup]="filters">
     <app-filter-panel [compact]="true" [resultText]="resultText">
       <app-filter-field label="Buscar">
-        <input class="search-input" formControlName="search" placeholder="Titulo, texto ou motivo..." />
+        <input class="search-input" formControlName="search" placeholder="Título, texto ou motivo..." />
       </app-filter-field>
       <ng-container *ngIf="tab === 'avisos'; else warningFilters">
         <app-filter-field label="Categoria">
@@ -24,12 +24,12 @@
       <ng-template #warningFilters>
         <app-filter-field label="Gravidade">
           <select class="select" formControlName="level">
-            <option>Todas</option><option>Leve</option><option>Media</option><option>Grave</option>
+            <option>Todas</option><option>Leve</option><option>Média</option><option>Grave</option>
           </select>
         </app-filter-field>
         <app-filter-field label="Leitura">
           <select class="select" formControlName="read">
-            <option>Todas</option><option>Nao lidas</option><option>Lidas</option>
+            <option>Todas</option><option>Não lidas</option><option>Lidas</option>
           </select>
         </app-filter-field>
       </ng-template>
@@ -43,7 +43,7 @@
     <app-empty-state
       *ngIf="notices.length === 0"
       title="Nenhum aviso publicado"
-      message="Avisos retornados pelo backend aparecerao aqui."
+      message="Avisos retornados pelo backend aparecerão aqui."
     />
     <div *ngFor="let notice of filteredNotices" class="phone-card">
       <div class="flex justify-between items-center mb-2">
@@ -58,8 +58,8 @@
   <ng-container *ngIf="tab === 'advertencias'">
     <app-empty-state
       *ngIf="warnings.length === 0"
-      title="Nenhuma advertencia"
-      message="Advertencias retornadas pelo backend aparecerao aqui."
+      title="Nenhuma advertência"
+      message="Advertências retornadas pelo backend aparecerão aqui."
     />
     <div *ngFor="let warning of filteredWarnings" class="phone-card">
       <div class="flex justify-between items-center mb-2">

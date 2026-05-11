@@ -5,30 +5,30 @@
 <ng-container *ngIf="!loading && !error">
   <app-empty-state
     *ngIf="!me"
-    title="Perfil nao encontrado"
-    message="Quando o backend retornar o residente autenticado, os dados aparecerao aqui."
+    title="Perfil não encontrado"
+    message="Quando o backend retornar o residente autenticado, os dados aparecerão aqui."
   />
 
   <ng-container *ngIf="me">
     <div class="phone-card text-center">
       <app-avatar [initials]="avatarInitials" [size]="80" />
       <div class="font-bold mt-3 profile-name">{{ me.name }}</div>
-      <div class="text-muted">{{ me.course || '--' }} - {{ me.year || '--' }}</div>
+      <div class="text-muted">{{ me.course || '--' }} · {{ me.year || '--' }}</div>
       <div class="mt-2" *ngIf="me.minor"><app-badge kind="warning">Menor de idade</app-badge></div>
     </div>
 
-    <div class="phone-section-title">Informacoes pessoais</div>
+    <div class="phone-section-title">Informações pessoais</div>
     <div class="phone-card">
       <div class="mb-3"><div class="text-subtle date-text">QUARTO</div><div class="font-semibold">{{ me.room || '--' }}</div></div>
       <div class="mb-3"><div class="text-subtle date-text">E-MAIL</div><div>{{ me.email || '--' }}</div></div>
       <div class="mb-3"><div class="text-subtle date-text">TELEFONE</div><div>{{ me.phone || '--' }}</div></div>
-      <div class="mb-3"><div class="text-subtle date-text">RESPONSAVEL</div><div>{{ me.responsible || '--' }}</div></div>
+      <div class="mb-3"><div class="text-subtle date-text">RESPONSÁVEL</div><div>{{ me.responsible || '--' }}</div></div>
       <div><div class="text-subtle date-text">RESIDENTE DESDE</div><div>{{ me.since | dateOnly }}</div></div>
     </div>
 
-    <div class="phone-section-title">Configuracoes</div>
+    <div class="phone-section-title">Configurações</div>
     <div class="phone-card settings-list">
-      <button type="button"><span>Notificacoes por e-mail</span><app-icon name="chevronRight" /></button>
+      <button type="button"><span>Notificações por e-mail</span><app-icon name="chevronRight" /></button>
       <button type="button"><span>Ajuda e FAQ</span><app-icon name="chevronRight" /></button>
       <button type="button" class="logout-row" (click)="logout()"><span>Sair</span><app-icon name="logout" /></button>
     </div>

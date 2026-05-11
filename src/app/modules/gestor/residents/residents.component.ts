@@ -37,7 +37,7 @@ import { initialsFromName, textMatch, uniqueValues } from '../../../shared/utils
     EmptyStateComponent,
   ],
   templateUrl: './residents.component.html',
-  styleUrl: './residents.component.css',
+  styleUrls: ['./residents.component.css', '../gestor.shared.css'],
 })
 export class GestorResidentsComponent implements OnInit {
   private readonly residentsService = inject(ResidentsService);
@@ -177,4 +177,3 @@ export class GestorResidentsComponent implements OnInit {
     });
   }
 }
-

@@ -33,7 +33,7 @@ import { textMatch, uniqueValues } from '../../../shared/utils/text';
     EmptyStateComponent,
   ],
   templateUrl: './exits.component.html',
-  styleUrl: './exits.component.css',
+  styleUrls: ['./exits.component.css', '../residente.shared.css'],
 })
 export class ResidentExitsComponent implements OnInit {
   private readonly exitRequestsService = inject(ExitRequestsService);
@@ -100,7 +100,7 @@ export class ResidentExitsComponent implements OnInit {
           }
         },
         error: () => {
-          this.error = 'Nao foi possivel carregar suas solicitacoes de saida.';
+          this.error = 'Não foi possível carregar suas solicitações de saída.';
           this.exits = [];
           this.typeRules = [];
         },
@@ -136,10 +136,10 @@ export class ResidentExitsComponent implements OnInit {
       .subscribe({
         next: () => {
           this.showNew = false;
-          this.toast.show('Solicitacao enviada');
+          this.toast.show('Solicitação enviada');
           this.loadPage();
         },
-        error: () => this.toast.show('Nao foi possivel enviar a solicitacao'),
+        error: () => this.toast.show('Não foi possível enviar a solicitação'),
       });
   }
 }

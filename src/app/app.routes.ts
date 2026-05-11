@@ -1,5 +1,4 @@
 import { Routes } from '@angular/router';
-import { roleGuard } from './core/guards/role.guard';
 import { LoginComponent } from './auth/login/login.component';
 import { GestorDashboardComponent } from './modules/gestor/dashboard/dashboard.component';
 import { GestorReportsComponent } from './modules/gestor/reports/reports.component';
@@ -25,81 +24,78 @@ export const routes: Routes = [
   {
     path: 'gestor',
     component: MainLayoutComponent,
-    canActivate: [roleGuard('gestor')],
     children: [
       {
         path: '',
         component: GestorDashboardComponent,
-        data: { title: 'Painel do Gestor', subtitle: 'Visao geral da Assistencia Estudantil' },
+        data: { title: 'Painel do Gestor', subtitle: 'Visão geral da Assistência Estudantil' },
       },
       {
         path: 'residentes',
         component: GestorResidentsComponent,
-        data: { title: 'Gerenciar Residentes', subtitle: 'Cadastro, edicao e dados pessoais' },
+        data: { title: 'Gerenciar Residentes', subtitle: 'Cadastro, edição e dados pessoais' },
       },
       {
         path: 'supervisores',
         component: GestorSupervisorsComponent,
-        data: { title: 'Gerenciar Supervisores', subtitle: 'Equipe de Assistencia Estudantil' },
+        data: { title: 'Gerenciar Supervisores', subtitle: 'Equipe de Assistência Estudantil' },
       },
       {
         path: 'quartos',
         component: GestorRoomsComponent,
-        data: { title: 'Gerenciar Quartos', subtitle: 'Dormitorios e ocupacao' },
+        data: { title: 'Gerenciar Quartos', subtitle: 'Dormitórios e ocupação' },
       },
       {
         path: 'relatorios',
         component: GestorReportsComponent,
-        data: { title: 'Relatorios', subtitle: 'Presenca, limpeza e saidas' },
+        data: { title: 'Relatórios', subtitle: 'Presença, limpeza e saídas' },
       },
     ],
   },
   {
     path: 'supervisor',
     component: MainLayoutComponent,
-    canActivate: [roleGuard('supervisor')],
     children: [
       {
         path: '',
         component: SupervisorDashboardComponent,
-        data: { title: 'Painel do Supervisor', subtitle: 'Resumo operacional da residencia' },
+        data: { title: 'Painel do Supervisor', subtitle: 'Bem-vinda, Lúcia' },
       },
       {
         path: 'chamada',
         component: RollCallComponent,
-        data: { title: 'Chamada Noturna', subtitle: 'Verificacao de presenca dos menores de idade' },
+        data: { title: 'Chamada Noturna', subtitle: '22:30 — Verificação de presença dos menores de idade' },
       },
       {
         path: 'saidas',
         component: ExitApprovalComponent,
-        data: { title: 'Autorizacoes de Saida', subtitle: 'Aprovar ou rejeitar solicitacoes' },
+        data: { title: 'Autorizações de Saída', subtitle: 'Aprovar ou rejeitar solicitações' },
       },
       {
         path: 'limpeza',
         component: CleaningEvalComponent,
-        data: { title: 'Avaliacao de Limpeza', subtitle: 'Registrar avaliacao dos dormitorios' },
+        data: { title: 'Avaliação de Limpeza', subtitle: 'Registrar avaliação dos dormitórios' },
       },
       {
         path: 'advertencias',
         component: WarningsPanelComponent,
-        data: { title: 'Notificacoes de Advertencia', subtitle: 'Ocorrencias retornadas pelo backend' },
+        data: { title: 'Notificações de Advertência', subtitle: 'Ocorrências detectadas — supervisor decide se aplica' },
       },
       {
         path: 'residentes',
         component: GestorResidentsComponent,
-        data: { title: 'Residentes', subtitle: 'Consulta de dados e historico' },
+        data: { title: 'Residentes', subtitle: 'Consulta de dados e histórico' },
       },
       {
         path: 'relatorios',
         component: GestorReportsComponent,
-        data: { title: 'Relatorios', subtitle: 'Presenca, limpeza e ocorrencias' },
+        data: { title: 'Relatórios', subtitle: 'Presença, limpeza e ocorrências' },
       },
     ],
   },
   {
     path: 'residente',
     component: ResidentShellComponent,
-    canActivate: [roleGuard('residente')],
     children: [
       { path: '', component: ResidentHomeComponent },
       { path: 'saidas', component: ResidentExitsComponent },

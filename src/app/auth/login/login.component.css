@@ -35,3 +35,66 @@
 .login-logo .logo-name { font-size: 22px; }
 .login-title { font-size: var(--font-xl); font-weight: 700; text-align: center; margin: 0 0 8px; }
 .login-sub { text-align: center; color: var(--text-muted); margin-bottom: var(--space-5); font-size: var(--font-sm); }
+
+.login-help {
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px dashed var(--border);
+}
+
+.login-help-title {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  margin-bottom: var(--space-3);
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.login-help-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 10px 12px;
+  margin-bottom: 6px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s;
+  text-align: left;
+}
+
+.login-help-item:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.login-help-role {
+  color: var(--primary);
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  margin-right: var(--space-3);
+  text-transform: uppercase;
+}
+
+.login-help-email {
+  color: var(--text-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.login-help-note {
+  color: var(--text-subtle);
+  font-size: 12px;
+  font-style: italic;
+  margin-top: var(--space-3);
+  text-align: center;
+}

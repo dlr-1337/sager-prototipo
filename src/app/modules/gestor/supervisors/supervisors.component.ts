@@ -28,7 +28,7 @@ import { initialsFromName, textMatch } from '../../../shared/utils/text';
     EmptyStateComponent,
   ],
   templateUrl: './supervisors.component.html',
-  styleUrl: './supervisors.component.css',
+  styleUrls: ['./supervisors.component.css', '../gestor.shared.css'],
 })
 export class GestorSupervisorsComponent implements OnInit {
   private readonly supervisorsService = inject(SupervisorsService);
@@ -137,4 +137,3 @@ export class GestorSupervisorsComponent implements OnInit {
     });
   }
 }
-

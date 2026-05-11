@@ -27,7 +27,7 @@ import { textMatch, uniqueValues } from '../../../shared/utils/text';
     EmptyStateComponent,
   ],
   templateUrl: './notices.component.html',
-  styleUrl: './notices.component.css',
+  styleUrls: ['./notices.component.css', '../residente.shared.css'],
 })
 export class ResidentNoticesComponent implements OnInit {
   private readonly noticesService = inject(NoticesService);
@@ -78,7 +78,7 @@ export class ResidentNoticesComponent implements OnInit {
   get resultText(): string {
     return this.tab === 'avisos'
       ? `${this.filteredNotices.length} de ${this.notices.length} avisos`
-      : `${this.filteredWarnings.length} de ${this.warnings.length} advertencias`;
+      : `${this.filteredWarnings.length} de ${this.warnings.length} advertências`;
   }
 
   loadPage(): void {
@@ -96,7 +96,7 @@ export class ResidentNoticesComponent implements OnInit {
           this.warnings = warnings;
         },
         error: () => {
-          this.error = 'Nao foi possivel carregar avisos e advertencias.';
+          this.error = 'Não foi possível carregar avisos e advertências.';
           this.notices = [];
           this.warnings = [];
         },
@@ -108,7 +108,7 @@ export class ResidentNoticesComponent implements OnInit {
   }
 
   levelKind(level: string): 'default' | 'warning' | 'danger' {
-    return level === 'Grave' ? 'danger' : level === 'Media' || level.includes('dia') ? 'warning' : 'default';
+    return level === 'Grave' ? 'danger' : level === 'Média' || level === 'Media' || level.includes('dia') ? 'warning' : 'default';
   }
 
   markRead(warning: WarningNotice): void {
@@ -117,9 +117,9 @@ export class ResidentNoticesComponent implements OnInit {
     this.warningsService.markRead(warning.id).subscribe({
       next: (updated) => {
         this.warnings = this.warnings.map((item) => (item.id === updated.id ? updated : item));
-        this.toast.show('Advertencia marcada como lida');
+        this.toast.show('Advertência marcada como lida');
       },
-      error: () => this.toast.show('Nao foi possivel marcar como lida'),
+      error: () => this.toast.show('Não foi possível marcar como lida'),
     });
   }
 }

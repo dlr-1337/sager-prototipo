@@ -24,7 +24,7 @@ import { textMatch } from '../../../shared/utils/text';
     EmptyStateComponent,
   ],
   templateUrl: './ranking.component.html',
-  styleUrl: './ranking.component.css',
+  styleUrls: ['./ranking.component.css', '../residente.shared.css'],
 })
 export class ResidentRankingComponent implements OnInit {
   private readonly residentsService = inject(ResidentsService);
@@ -76,7 +76,7 @@ export class ResidentRankingComponent implements OnInit {
           this.me = me;
         },
         error: () => {
-          this.error = 'Nao foi possivel carregar o ranking.';
+          this.error = 'Não foi possível carregar o ranking.';
           this.residents = [];
           this.blocks = [];
           this.me = null;

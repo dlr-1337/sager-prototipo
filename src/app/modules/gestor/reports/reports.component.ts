@@ -29,7 +29,7 @@ interface ReportOption {
     EmptyStateComponent,
   ],
   templateUrl: './reports.component.html',
-  styleUrl: './reports.component.css',
+  styleUrls: ['./reports.component.css', '../gestor.shared.css'],
 })
 export class GestorReportsComponent implements OnInit {
   private readonly blocksService = inject(BlocksService);
@@ -41,9 +41,9 @@ export class GestorReportsComponent implements OnInit {
   blocks: Block[] = [];
 
   readonly reports: ReportOption[] = [
-    { id: 'presenca', title: 'Relatorio de presenca', desc: 'Chamadas noturnas e ausencias por periodo', icon: 'moon' },
-    { id: 'limpeza', title: 'Relatorio de limpeza', desc: 'Avaliacoes de organizacao e historico por quarto', icon: 'sparkles' },
-    { id: 'saidas', title: 'Relatorio de saidas', desc: 'Solicitacoes, aprovacoes e rejeicoes', icon: 'door' },
+    { id: 'presenca', title: 'Relatório de Presença', desc: 'Chamadas noturnas e ausências por período', icon: 'moon' },
+    { id: 'limpeza', title: 'Relatório de Limpeza', desc: 'Avaliações de organização e ranking', icon: 'sparkles' },
+    { id: 'saidas', title: 'Relatório de Saídas', desc: 'Solicitações, aprovações e rejeições', icon: 'door' },
   ];
 
   readonly reportForm = this.fb.nonNullable.group({
@@ -73,7 +73,7 @@ export class GestorReportsComponent implements OnInit {
       .subscribe({
         next: (blocks) => (this.blocks = blocks),
         error: () => {
-          this.error = 'Nao foi possivel carregar filtros de blocos.';
+          this.error = 'Não foi possível carregar filtros de blocos.';
           this.blocks = [];
         },
       });
@@ -95,6 +95,6 @@ export class GestorReportsComponent implements OnInit {
   }
 
   generateReport(): void {
-    this.toast.show('Endpoint de relatorios pronto para conexao com o backend');
+    this.toast.show('Endpoint de relatórios pronto para conexão com o backend');
   }
 }

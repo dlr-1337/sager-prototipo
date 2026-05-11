@@ -26,7 +26,7 @@ import { textMatch, uniqueValues } from '../../../shared/utils/text';
     EmptyStateComponent,
   ],
   templateUrl: './rooms.component.html',
-  styleUrl: './rooms.component.css',
+  styleUrls: ['./rooms.component.css', '../gestor.shared.css'],
 })
 export class GestorRoomsComponent implements OnInit {
   private readonly roomsService = inject(RoomsService);
@@ -95,7 +95,7 @@ export class GestorRoomsComponent implements OnInit {
           this.blocks = blocks;
         },
         error: () => {
-          this.error = 'Nao foi possivel carregar quartos e blocos.';
+          this.error = 'Não foi possível carregar quartos e blocos.';
           this.rooms = [];
           this.blocks = [];
         },
@@ -137,7 +137,7 @@ export class GestorRoomsComponent implements OnInit {
         this.toast.show('Quarto salvo');
         this.loadPage();
       },
-      error: () => this.toast.show('Nao foi possivel salvar o quarto'),
+      error: () => this.toast.show('Não foi possível salvar o quarto'),
     });
   }
 }

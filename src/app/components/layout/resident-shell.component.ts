@@ -13,8 +13,8 @@ interface ResidentTab {
 }
 
 const TABS: ResidentTab[] = [
-  { id: 'home', label: 'Inicio', icon: 'home', path: '/residente' },
-  { id: 'exits', label: 'Saidas', icon: 'door', path: '/residente/saidas' },
+  { id: 'home', label: 'Início', icon: 'home', path: '/residente' },
+  { id: 'exits', label: 'Saídas', icon: 'door', path: '/residente/saidas' },
   { id: 'notices', label: 'Avisos', icon: 'bell', path: '/residente/avisos' },
   { id: 'ranking', label: 'Ranking', icon: 'trophy', path: '/residente/ranking' },
   { id: 'profile', label: 'Meu perfil', icon: 'user', path: '/residente/perfil' },
@@ -59,9 +59,9 @@ export class ResidentShellComponent implements OnInit {
     this.currentPath.set(path);
     const titles: Record<string, string> = {
       '/residente': 'SAGER',
-      '/residente/saidas': 'Solicitacoes de Saida',
-      '/residente/avisos': 'Avisos e Advertencias',
-      '/residente/ranking': 'Ranking de Organizacao',
+      '/residente/saidas': 'Solicitações de Saída',
+      '/residente/avisos': 'Avisos e Advertências',
+      '/residente/ranking': 'Ranking de Organização',
       '/residente/perfil': 'Meu Perfil',
     };
     this.title.set(titles[path] ?? 'SAGER');

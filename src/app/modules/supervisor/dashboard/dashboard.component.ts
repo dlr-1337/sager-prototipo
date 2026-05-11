@@ -13,7 +13,7 @@ import { BadgeComponent, IconComponent, StatCardComponent } from '../../../compo
   standalone: true,
   imports: [CommonModule, IconComponent, StatCardComponent, BadgeComponent, LoadingStateComponent, ErrorStateComponent, EmptyStateComponent],
   templateUrl: './dashboard.component.html',
-  styleUrl: './dashboard.component.css',
+  styleUrls: ['./dashboard.component.css', '../supervisor.shared.css'],
 })
 export class SupervisorDashboardComponent implements OnInit {
   private readonly rollCallService = inject(RollCallService);
@@ -50,7 +50,7 @@ export class SupervisorDashboardComponent implements OnInit {
           this.cleaningEvaluations = cleaningHistory.length;
         },
         error: () => {
-          this.error = 'Nao foi possivel carregar o painel do supervisor.';
+          this.error = 'Não foi possível carregar o painel do supervisor.';
           this.minorsToday = 0;
           this.checkedIn = 0;
           this.pendingExits = 0;

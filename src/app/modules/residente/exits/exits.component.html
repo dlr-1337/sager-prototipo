@@ -1,20 +1,20 @@
-<app-loading-state *ngIf="loading" message="Carregando suas saidas..." />
+<app-loading-state *ngIf="loading" message="Carregando suas saídas..." />
 
 <app-error-state *ngIf="!loading && error" [message]="error" (retry)="loadPage()" />
 
 <ng-container *ngIf="!loading && !error">
   <button class="btn btn-primary btn-block btn-lg mb-4" type="button" (click)="openNewRequest()" [disabled]="exitTypes.length === 0">
-    <app-icon name="plus" /> Nova solicitacao
+    <app-icon name="plus" /> Nova solicitação
   </button>
 
   <app-empty-state
     *ngIf="exitTypes.length === 0"
-    title="Nenhum tipo de saida configurado"
-    message="O backend precisa retornar as regras de saida antes de permitir novas solicitacoes."
+    title="Nenhum tipo de saída configurado"
+    message="O backend precisa retornar as regras de saída antes de permitir novas solicitações."
   />
 
   <form [formGroup]="filters">
-    <app-filter-panel [compact]="true" [resultText]="filteredExits.length + ' de ' + exits.length + ' saidas'">
+    <app-filter-panel [compact]="true" [resultText]="filteredExits.length + ' de ' + exits.length + ' saídas'">
       <app-filter-field label="Buscar"><input class="search-input" formControlName="search" placeholder="Motivo ou tipo..." /></app-filter-field>
       <app-filter-field label="Status">
         <select class="select" formControlName="status">
@@ -35,8 +35,8 @@
 
   <app-empty-state
     *ngIf="exits.length === 0"
-    title="Nenhuma solicitacao ainda"
-    message="Quando voce criar uma solicitacao e o backend retornar o registro, ela aparecera aqui."
+    title="Nenhuma solicitação ainda"
+    message="Quando você criar uma solicitação e o backend retornar o registro, ela aparecerá aqui."
   />
 
   <div *ngFor="let request of filteredExits" class="phone-card">
@@ -46,26 +46,26 @@
     </div>
     <div class="font-semibold mb-2">{{ request.reason || '--' }}</div>
     <div class="phone-text">
-      <div class="text-subtle">SAIDA</div>
+      <div class="text-subtle">SAÍDA</div>
       <div>{{ request.out || '--' }}</div>
       <div class="text-subtle mt-2">RETORNO</div>
       <div>{{ request.back || '--' }}</div>
     </div>
     <div *ngIf="request.reasonReject" class="reject-note phone-text"><strong>Motivo:</strong> {{ request.reasonReject }}</div>
-    <div *ngIf="request.status === 'Pendente'" class="text-subtle mt-3 phone-text">Aguardando aprovacao do supervisor.</div>
+    <div *ngIf="request.status === 'Pendente'" class="text-subtle mt-3 phone-text">Aguardando aprovação do supervisor.</div>
   </div>
 </ng-container>
 
-<app-modal [open]="showNew" title="Nova solicitacao de saida" (close)="showNew = false">
+<app-modal [open]="showNew" title="Nova solicitação de saída" (close)="showNew = false">
   <form [formGroup]="requestForm">
     <div class="field">
-      <label class="label">Tipo de saida</label>
+      <label class="label">Tipo de saída</label>
       <select class="select" formControlName="type">
-        <option value="" *ngIf="exitTypes.length === 0">Nenhum tipo disponivel</option>
+        <option value="" *ngIf="exitTypes.length === 0">Nenhum tipo disponível</option>
         <option *ngFor="let type of exitTypes">{{ type }}</option>
       </select>
     </div>
-    <div class="field"><label class="label">Data e hora de saida</label><input class="input" type="datetime-local" formControlName="out" /></div>
+    <div class="field"><label class="label">Data e hora de saída</label><input class="input" type="datetime-local" formControlName="out" /></div>
     <div class="field"><label class="label">Data e hora de retorno</label><input class="input" type="datetime-local" formControlName="back" /></div>
     <div class="field"><label class="label">Motivo</label><textarea class="textarea" formControlName="reason" placeholder="Explique o motivo..."></textarea></div>
     <div class="field attention-box" *ngIf="currentRule; else noRule">
@@ -76,13 +76,13 @@
       </div>
     </div>
     <ng-template #noRule>
-      <div class="field attention-box">Nenhuma regra retornada pela API para este tipo de saida.</div>
+      <div class="field attention-box">Nenhuma regra retornada pela API para este tipo de saída.</div>
     </ng-template>
   </form>
   <div modal-footer class="modal-actions">
     <button class="btn btn-outline" type="button" (click)="showNew = false">Cancelar</button>
     <button class="btn btn-primary" type="button" (click)="sendRequest()" [disabled]="saving || exitTypes.length === 0">
-      {{ saving ? 'Enviando...' : 'Enviar solicitacao' }}
+      {{ saving ? 'Enviando...' : 'Enviar solicitação' }}
     </button>
   </div>
 </app-modal>

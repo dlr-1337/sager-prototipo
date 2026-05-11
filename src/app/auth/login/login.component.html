@@ -28,6 +28,20 @@
         {{ loading ? 'Entrando...' : 'Entrar' }}
       </button>
     </form>
+
+    <div class="login-help">
+      <div class="login-help-title">Contas de demonstração</div>
+      <button
+        *ngFor="let account of demoAccounts"
+        class="login-help-item"
+        type="button"
+        (click)="useDemo(account.email)"
+        [disabled]="loading"
+      >
+        <span class="login-help-role">{{ account.role }}</span>
+        <span class="login-help-email">{{ account.email }}</span>
+      </button>
+      <div class="login-help-note">Use qualquer senha — protótipo demonstrativo.</div>
+    </div>
   </div>
 </div>
-

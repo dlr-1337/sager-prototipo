@@ -88,7 +88,7 @@
     <div class="field"><label class="label">Nome completo</label><input class="input" formControlName="name" placeholder="Ex.: Maria Silva" /></div>
     <div class="field"><label class="label">Idade</label><input class="input" type="number" formControlName="age" /></div>
     <div class="field"><label class="label">Quarto</label>
-      <select class="select" formControlName="room" [disabled]="rooms.length === 0">
+      <select class="select" formControlName="room" [attr.disabled]="rooms.length === 0 ? true : null">
         <option value="" *ngIf="rooms.length === 0">Nenhum quarto disponível</option>
         <option *ngFor="let room of rooms">{{ room.number }}</option>
       </select>
@@ -109,4 +109,3 @@
     <button class="btn btn-primary" type="button" (click)="saveResident()" [disabled]="saving">{{ saving ? 'Salvando...' : 'Salvar' }}</button>
   </div>
 </app-modal>
-

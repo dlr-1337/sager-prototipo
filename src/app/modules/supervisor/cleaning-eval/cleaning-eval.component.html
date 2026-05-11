@@ -20,7 +20,7 @@
             </app-filter-field>
             <app-filter-field label="Nota">
               <select class="select" formControlName="score">
-                <option>Todos</option><option>Excelente</option><option>Atencao</option><option>Critico</option>
+                <option>Todos</option><option>Excelente</option><option>Atenção</option><option>Crítico</option>
               </select>
             </app-filter-field>
             <button filter-actions type="button" class="btn btn-outline btn-sm filter-clear" (click)="resetFilters()">
@@ -32,8 +32,8 @@
 
       <app-empty-state
         *ngIf="rooms.length === 0"
-        title="Nenhum quarto disponivel"
-        message="Quando o backend retornar quartos, a avaliacao de limpeza podera ser registrada."
+        title="Nenhum quarto disponível"
+        message="Quando o backend retornar quartos, a avaliação de limpeza poderá ser registrada."
       />
 
       <div class="room-list" *ngIf="rooms.length > 0">
@@ -47,14 +47,14 @@
     <div class="card">
       <div *ngIf="!selectedRoom" class="card-body text-center empty-state">
         <app-icon name="sparkles" className="ico ico-xl" />
-        <p class="text-muted mt-3">Selecione um quarto para iniciar a avaliacao.</p>
+        <p class="text-muted mt-3">Selecione um quarto para iniciar a avaliação.</p>
       </div>
 
       <ng-container *ngIf="selectedRoom">
         <div class="card-header">
           <div>
             <h3 class="card-title">Avaliar quarto {{ selectedRoom.number }}</h3>
-            <div class="text-muted">{{ selectedRoom.block || '--' }} - {{ selectedRoom.floor || '--' }} - Ultima: {{ selectedRoom.lastClean | dateOnly }}</div>
+            <div class="text-muted">{{ selectedRoom.block || '--' }} · {{ selectedRoom.floor || '--' }} · Última: {{ selectedRoom.lastClean | dateOnly }}</div>
           </div>
           <div class="cleaning-total" [class.good]="total >= 9" [class.warn]="total >= 7 && total < 9" [class.bad]="total < 7">{{ total.toFixed(1) }}</div>
         </div>
@@ -81,12 +81,12 @@
           </div>
           <form [formGroup]="evaluationForm">
             <div class="field">
-              <label class="label">Observacoes</label>
-              <textarea class="textarea" formControlName="note" placeholder="Comentarios, melhorias necessarias..."></textarea>
+              <label class="label">Observações</label>
+              <textarea class="textarea" formControlName="note" placeholder="Comentários, melhorias necessárias..."></textarea>
             </div>
           </form>
           <button class="btn btn-primary" type="button" (click)="saveEvaluation()" [disabled]="saving">
-            <app-icon name="check" /> {{ saving ? 'Salvando...' : 'Salvar avaliacao' }}
+            <app-icon name="check" /> {{ saving ? 'Salvando...' : 'Salvar avaliação' }}
           </button>
         </div>
       </ng-container>

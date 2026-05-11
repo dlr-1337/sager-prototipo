@@ -28,7 +28,7 @@ import { textMatch } from '../../../shared/utils/text';
     EmptyStateComponent,
   ],
   templateUrl: './cleaning-eval.component.html',
-  styleUrl: './cleaning-eval.component.css',
+  styleUrls: ['./cleaning-eval.component.css', '../supervisor.shared.css'],
 })
 export class CleaningEvalComponent implements OnInit {
   private readonly roomsService = inject(RoomsService);
@@ -100,7 +100,7 @@ export class CleaningEvalComponent implements OnInit {
           this.blocks = blocks;
         },
         error: () => {
-          this.error = 'Nao foi possivel carregar quartos para avaliacao.';
+          this.error = 'Não foi possível carregar quartos para avaliação.';
           this.rooms = [];
           this.blocks = [];
           this.selectedRoom = null;
@@ -141,10 +141,10 @@ export class CleaningEvalComponent implements OnInit {
       .subscribe({
         next: () => {
           this.evaluationForm.setValue({ organization: 0, hygiene: 0, beds: 0, note: '' });
-          this.toast.show('Avaliacao de limpeza registrada');
+          this.toast.show('Avaliação de limpeza registrada');
           this.loadPage();
         },
-        error: () => this.toast.show('Nao foi possivel registrar a avaliacao'),
+        error: () => this.toast.show('Não foi possível registrar a avaliação'),
       });
   }
 }

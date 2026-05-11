@@ -19,6 +19,11 @@ export class LoginComponent {
 
   loading = false;
   error = '';
+  readonly demoAccounts = [
+    { role: 'Gestor', email: 'ana.coordenadora@ifgoiano.edu.br' },
+    { role: 'Supervisor', email: 'lucia.pacheco@ifgoiano.edu.br' },
+    { role: 'Residente', email: 'ana.silva@estudante.ifgoiano.edu.br' },
+  ];
 
   readonly form = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
@@ -43,5 +48,10 @@ export class LoginComponent {
           this.error = 'Não foi possível conectar ao servidor.';
         },
       });
+  }
+
+  useDemo(email: string): void {
+    this.form.setValue({ email, password: 'demo' });
+    this.error = '';
   }
 }

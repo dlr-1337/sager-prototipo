@@ -35,7 +35,7 @@ import { textMatch, uniqueValues } from '../../../shared/utils/text';
     EmptyStateComponent,
   ],
   templateUrl: './warnings.component.html',
-  styleUrl: './warnings.component.css',
+  styleUrls: ['./warnings.component.css', '../supervisor.shared.css'],
 })
 export class WarningsPanelComponent implements OnInit {
   private readonly warningsService = inject(WarningsService);
@@ -98,7 +98,7 @@ export class WarningsPanelComponent implements OnInit {
           this.blocks = blocks;
         },
         error: () => {
-          this.error = 'Nao foi possivel carregar advertencias.';
+          this.error = 'Não foi possível carregar advertências.';
           this.warnings = [];
           this.residents = [];
           this.blocks = [];
@@ -111,7 +111,7 @@ export class WarningsPanelComponent implements OnInit {
   }
 
   levelKind(level: string): 'default' | 'warning' | 'danger' {
-    return level === 'Grave' ? 'danger' : level === 'Media' || level.includes('dia') ? 'warning' : 'default';
+    return level === 'Grave' ? 'danger' : level === 'Média' || level === 'Media' || level.includes('dia') ? 'warning' : 'default';
   }
 
   openWarning(warning: WarningNotice): void {
@@ -122,9 +122,9 @@ export class WarningsPanelComponent implements OnInit {
       next: (updated) => {
         this.viewing = updated;
         this.warnings = this.warnings.map((item) => (item.id === updated.id ? updated : item));
-        this.toast.show('Advertencia marcada como lida');
+        this.toast.show('Advertência marcada como lida');
       },
-      error: () => this.toast.show('Nao foi possivel marcar a advertencia como lida'),
+      error: () => this.toast.show('Não foi possível marcar a advertência como lida'),
     });
   }
 }

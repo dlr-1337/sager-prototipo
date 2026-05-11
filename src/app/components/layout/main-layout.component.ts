@@ -4,6 +4,7 @@ import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterLinkActive, Ro
 import { catchError, filter, map, of } from 'rxjs';
 import { ExitRequestsService } from '../../core/services/api/exit-requests.service';
 import { AuthService } from '../../core/services/auth.service';
+import type { AuthUser } from '../../core/models';
 import { AvatarComponent, IconComponent } from '../ui/ui-components';
 import { initialsFromName } from '../../shared/utils/text';
 
@@ -19,17 +20,17 @@ const GESTOR_NAV: NavItem[] = [
   { label: 'Residentes', icon: 'users', path: '/gestor/residentes' },
   { label: 'Supervisores', icon: 'user', path: '/gestor/supervisores' },
   { label: 'Quartos', icon: 'bed', path: '/gestor/quartos' },
-  { label: 'Relatorios', icon: 'chart', path: '/gestor/relatorios' },
+  { label: 'Relatórios', icon: 'chart', path: '/gestor/relatorios' },
 ];
 
 const SUPERVISOR_NAV: NavItem[] = [
-  { label: 'Inicio', icon: 'home', path: '/supervisor' },
+  { label: 'Início', icon: 'home', path: '/supervisor' },
   { label: 'Chamada noturna', icon: 'moon', path: '/supervisor/chamada' },
-  { label: 'Saidas', icon: 'door', path: '/supervisor/saidas', pendingBadge: true },
+  { label: 'Saídas', icon: 'door', path: '/supervisor/saidas', pendingBadge: true },
   { label: 'Limpeza', icon: 'sparkles', path: '/supervisor/limpeza' },
-  { label: 'Notificar advertencia', icon: 'warning', path: '/supervisor/advertencias' },
+  { label: 'Notificar advertência', icon: 'warning', path: '/supervisor/advertencias' },
   { label: 'Residentes', icon: 'users', path: '/supervisor/residentes' },
-  { label: 'Relatorios', icon: 'chart', path: '/supervisor/relatorios' },
+  { label: 'Relatórios', icon: 'chart', path: '/supervisor/relatorios' },
 ];
 
 @Component({
@@ -69,6 +70,17 @@ export class MainLayoutComponent implements OnInit {
     return initialsFromName(name);
   }
 
+  displayUser(): AuthUser {
+    const user = this.auth.currentUser();
+    if (user) return user;
+
+    if (this.router.url.startsWith('/supervisor')) {
+      return { id: 'supervisor-demo', name: 'Lúcia Pacheco', email: 'lucia.pacheco@ifgoiano.edu.br', role: 'supervisor' };
+    }
+
+    return { id: 'gestor-demo', name: 'Ana Coordenadora', email: 'ana.coordenadora@ifgoiano.edu.br', role: 'gestor' };
+  }
+
   logout(): void {
     this.auth.logout();
     void this.router.navigate(['/login']);
@@ -85,7 +97,13 @@ export class MainLayoutComponent implements OnInit {
     while (activeRoute.firstChild) {
       activeRoute = activeRoute.firstChild;
     }
+
     this.title.set(activeRoute.snapshot.data['title'] ?? 'SAGER');
-    this.subtitle.set(activeRoute.snapshot.data['subtitle'] ?? '');
+    let subtitle = activeRoute.snapshot.data['subtitle'] ?? '';
+    if (this.router.url.split('?')[0] === '/supervisor') {
+      const today = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+      subtitle = `Bem-vinda, Lúcia · ${today}`;
+    }
+    this.subtitle.set(subtitle);
   }
 }
